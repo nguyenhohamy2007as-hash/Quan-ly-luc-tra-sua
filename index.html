@@ -6,342 +6,335 @@
   <title>Quản Lý Lục Trà Sữa</title>
   <style>
     :root {
+      --matcha-950: #052e16;
       --matcha-900: #14532d;
       --matcha-700: #15803d;
       --matcha-600: #16a34a;
-      --matcha-500: #22c55e;
       --matcha-100: #dcfce7;
-      --matcha-50: #f0fdf4;
-      --cream-bg: #f4f8f5;
-      --ink-900: #111827;
-      --ink-600: #4b5563;
-      --border-soft: rgba(21, 128, 61, 0.14);
-      --shadow-sm: 0 4px 14px rgba(20, 83, 45, 0.06);
-      --shadow-md: 0 12px 28px rgba(20, 83, 45, 0.1);
-      --shadow-lg: 0 18px 36px rgba(17, 24, 39, 0.14);
+      --matcha-50: #f2fbf5;
+      --teal-700: #0f766e;
+      --teal-500: #14b8a6;
+      --cream: #f6faf7;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: rgba(21, 128, 61, 0.16);
+      --shadow-soft: 0 10px 28px rgba(20, 83, 45, 0.08);
+      --shadow-float: 0 16px 36px rgba(20, 83, 45, 0.14);
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       font-family: "Segoe UI", Arial, sans-serif;
       margin: 0;
       padding: 28px 20px 64px;
-      color: var(--ink-900);
-      background-color: var(--cream-bg);
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 88% 14%, rgba(15, 118, 110, 0.11) 0%, transparent 42%),
-        linear-gradient(to right, rgba(21, 128, 61, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(21, 128, 61, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(74, 222, 128, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(20, 184, 166, 0.15), transparent 45%),
+        var(--cream);
       min-height: 100vh;
     }
-
-    .app-container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
+    .app-container { max-width: 1180px; margin: 0 auto; }
     .hero-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 18px 24px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px 24px;
+      box-shadow: var(--shadow-soft); margin-bottom: 18px;
     }
-
     h1 {
-      margin: 0;
-      font-size: 26px;
-      letter-spacing: -0.3px;
-      background: linear-gradient(135deg, var(--matcha-900), #0f766e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0; font-size: 26px; font-weight: 800;
+      background: linear-gradient(125deg, var(--matcha-950), var(--matcha-700), var(--teal-700));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-
+    .hero-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .hero-badge {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--matcha-900);
-      background: var(--matcha-100);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(21, 128, 61, 0.2);
+      font-size: 12.5px; font-weight: 700; color: var(--matcha-900);
+      background: var(--matcha-100); padding: 7px 14px; border-radius: 999px;
+      border: 1px solid rgba(21, 128, 61, 0.24);
     }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; }
     .tabs button {
-      position: relative;
-      padding: 11px 18px;
-      cursor: pointer;
-      border: 1px solid var(--border-soft);
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--ink-900);
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      padding: 11px 18px; cursor: pointer; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9); color: var(--ink); border-radius: 12px;
+      font-weight: 700; font-size: 14px; box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
-
-    .tabs button:hover {
-      transform: translateY(-2px);
-      border-color: var(--matcha-600);
-      box-shadow: var(--shadow-md);
-    }
-
+    .tabs button:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
     .tabs button.active {
-      background: linear-gradient(135deg, var(--matcha-700), #0f766e);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 8px 20px rgba(21, 128, 61, 0.28);
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, var(--matcha-700), var(--teal-700));
+      color: #fff; border-color: transparent;
     }
-
     .panel {
-      display: none;
-      margin-top: 18px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 24px;
-      border-radius: 16px;
-      border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-md);
+      display: none; margin-top: 18px; background: rgba(255, 255, 255, 0.96);
+      padding: 24px; border-radius: 18px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
     }
-
-    .panel.active {
-      display: block;
-      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    .panel.active { display: block; animation: fadeUp 0.28s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    h3 {
-      margin-top: 0;
-      margin-bottom: 14px;
-      font-size: 18px;
-      color: var(--matcha-900);
-    }
-
-    h4 {
-      margin-top: 22px;
-      margin-bottom: 10px;
-      font-size: 15.5px;
-      color: var(--ink-900);
-    }
-
+    h3 { margin: 0 0 14px; font-size: 18px; color: var(--matcha-900); }
+    h4 { margin: 20px 0 10px; font-size: 15px; color: var(--ink); }
     .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 12px;
-      align-items: center;
-      margin-bottom: 14px;
-      padding: 14px;
-      background: var(--matcha-50);
-      border: 1px solid rgba(21, 128, 61, 0.1);
-      border-radius: 12px;
+      display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center;
+      margin-bottom: 14px; padding: 14px; background: var(--matcha-50);
+      border: 1px solid rgba(21, 128, 61, 0.14); border-radius: 14px;
     }
-
-    label {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink-600);
-    }
-
+    label { font-size: 13px; font-weight: 700; color: var(--muted); }
     input, select {
-      padding: 8px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #fff;
-      color: var(--ink-900);
-      font-size: 13.5px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+      background: #fff; color: var(--ink); font-size: 13.5px;
     }
-
     input:focus, select:focus {
-      outline: none;
-      border-color: var(--matcha-600);
+      outline: none; border-color: var(--matcha-600);
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
     }
-
     button {
-      position: relative;
-      overflow: hidden;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
     }
-
-    button::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 75%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-      transition: left 0.45s ease;
-    }
-
-    button:hover::before {
-      left: 130%;
-    }
-
-    button:hover {
-      transform: translateY(-1.5px);
-      box-shadow: 0 6px 14px rgba(17, 24, 39, 0.14);
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
+    button:hover { transform: translateY(-1.5px); }
+    button:active { transform: scale(0.97); }
     button.primary {
       background: linear-gradient(135deg, var(--matcha-700), var(--matcha-600));
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 9px;
-      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.24);
+      color: #fff; border: none; padding: 9px 16px; border-radius: 10px;
     }
-
     button.secondary {
-      background: linear-gradient(135deg, #0f766e, #0d9488);
-      color: #fff;
-      border: none;
-      padding: 9px 15px;
-      border-radius: 9px;
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.2);
+      background: linear-gradient(135deg, var(--teal-700), var(--teal-500));
+      color: #fff; border: none; padding: 9px 15px; border-radius: 10px;
     }
-
     button.danger {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      color: #fff;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 7px;
+      background: #dc2626; color: #fff; border: none; padding: 6px 11px; border-radius: 7px;
     }
-
-    #inventory button:not(.primary):not(.secondary):not(.danger) {
-      background: var(--matcha-100);
-      color: var(--matcha-900);
-      border: 1px solid rgba(21, 128, 61, 0.28);
-      padding: 6px 12px;
-      border-radius: 7px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: var(--shadow-sm);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-    }
-
-    th, td {
-      border-bottom: 1px solid #edf2f7;
-      padding: 10px 12px;
-      text-align: left;
-      font-size: 13.5px;
-    }
-
-    th {
-      background: linear-gradient(180deg, #f0fdf4, #e6f7ed);
-      color: var(--matcha-900);
-      font-weight: 700;
-      border-bottom: 2px solid rgba(21, 128, 61, 0.18);
-    }
-
-    tbody tr {
-      transition: background-color 0.18s ease;
-    }
-
-    tbody tr:hover {
-      background-color: #f7fcf8;
-    }
-
-    .low {
-      color: #b91c1c;
-      font-weight: 700;
-      background: #fef2f2;
-      border-radius: 6px;
-      padding: 3px 8px;
-      display: inline-block;
-    }
-
-    .ok {
-      color: #15803d;
-      font-weight: 700;
-      background: #dcfce7;
-      border-radius: 6px;
-      padding: 3px 8px;
-      display: inline-block;
-    }
-
-    .cancel {
-      color: #6b7280;
-      text-decoration: line-through;
-      opacity: 0.72;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin: 14px 0 18px;
-    }
-
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid #f1f5f9; padding: 10px 12px; text-align: left; font-size: 13.5px; }
+    th { background: #ecfdf5; color: var(--matcha-950); font-weight: 700; }
+    tbody tr:hover { background: #f7fcf8; }
+    .low { color: #b91c1c; font-weight: 700; background: #fef2f2; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .ok { color: var(--matcha-900); font-weight: 700; background: var(--matcha-100); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .cancel { color: #64748b; text-decoration: line-through; opacity: 0.7; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 18px; }
     .card {
-      background: linear-gradient(145deg, #ffffff, var(--matcha-50));
-      border: 1px solid rgba(21, 128, 61, 0.18);
-      padding: 15px 18px;
-      border-radius: 12px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      background: linear-gradient(150deg, #fff, var(--matcha-50));
+      border: 1px solid var(--border); padding: 15px 18px; border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+    .card strong { display: block; margin-top: 6px; font-size: 20px; color: var(--matcha-900); }
+    .result-banner { margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; }
+    .result-banner:empty { display: none; }
+    .result-banner.success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .result-banner.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 9990; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .receipt-modal {
+      width: 100%; max-width: 430px; background: #fff; border-radius: 18px;
+      padding: 22px; box-shadow: var(--shadow-float); border: 1px solid var(--border);
+    }
+    .receipt-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
+    .receipt-total { display: flex; justify-content: space-between; margin-top: 12px; font-size: 16.5px; font-weight: 800; color: var(--matcha-900); }
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 12px 16px; border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: 700;
+      box-shadow: var(--shadow-float);
+    }
+    .toast.info { background: linear-gradient(135deg, var(--matcha-700), var(--teal-700)); }
+    .toast.warn { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="hero-header">
+      <div>
+        <h1>Hệ thống quản lý lục trà sữa</h1>
+        <p class="hero-subtitle">Quầy POS · Công thức & Size · Kho nguyên liệu · Báo cáo doanh thu</p>
+      </div>
+      <span class="hero-badge">Matcha Studio UI</span>
+    </div>
+
+    <div class="tabs">
+      <button class="active" onclick="switchTab('pos', this)">Bán hàng (POS)</button>
+      <button onclick="switchTab('menu', this)">Thực đơn & Công thức</button>
+      <button onclick="switchTab('inventory', this)">Kho nguyên liệu</button>
+      <button onclick="switchTab('report', this)">Báo cáo & Đơn hàng</button>
+    </div>
+
+    <div id="pos" class="panel active">
+      <h3>Thêm món vào giỏ hàng</h3>
+      <div class="row">
+        <label>Món:</label><select id="drinkSelect"></select>
+        <label>Size:</label><select id="sizeSelect"><option value="M">M</option><option value="L">L</option></select>
+        <label>Đường:</label><select id="sugarSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="30%">30%</option></select>
+        <label>Đá:</label><select id="iceSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="Ít đá">Ít đá</option></select>
+        <label>Topping:</label><select id="toppingSelect"><option value="">Không</option></select>
+        <label>SL:</label><input id="qtyInput" type="number" value="1" min="1" style="width:68px;" />
+        <label>Ghi chú:</label><input id="noteInput" placeholder="VD: ít ngọt" style="width:125px;" />
+        <button class="secondary" onclick="addToCart()">+ Thêm vào giỏ</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Món</th><th>Size/Đường/Đá</th><th>Topping</th><th>SL</th><th>Thành tiền</th><th>Xóa</th></tr></thead>
+          <tbody id="cartBody"><tr><td colspan="6">Giỏ hàng đang trống</td></tr></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <label>Thanh toán:</label>
+        <select id="paymentSelect">
+          <option value="CASH">Tiền mặt (CASH)</option>
+          <option value="TRANSFER">Chuyển khoản (TRANSFER)</option>
+          <option value="CARD">Thẻ (CARD)</option>
+        </select>
+        <label>Giảm giá (đ):</label><input id="discountInput" type="number" value="0" min="0" step="1000" style="width:110px;" />
+        <button class="primary" onclick="submitOrder()">Thanh toán & Trừ kho</button>
+      </div>
+      <p id="orderResult" class="result-banner"></p>
+    </div>
+
+    <div id="menu" class="panel">
+      <h3>Thêm món mới vào thực đơn lục trà sữa</h3>
+      <div class="row">
+        <label>Danh mục:</label><select id="newCatSelect"></select>
+        <label>Tên món:</label><input id="newProdName" placeholder="VD: Lục trà nhài sữa" />
+        <label>Giá cơ bản (đ):</label><input id="newProdPrice" type="number" value="35000" min="1000" step="1000" style="width:110px;" />
+        <label>Trà gốc size M (g):</label><input id="newTeaQty" type="number" value="15" min="0" style="width:74px;" />
+        <label>Nguyên liệu phụ:</label><select id="newSubIngSelect"><option value="">Không</option></select>
+        <label>Định lượng phụ (g/ml):</label><input id="newSubQty" type="number" value="40" min="0" style="width:80px;" />
+        <button class="primary" onclick="addProduct()">+ Thêm món</button>
+      </div>
+      <h4>Danh sách món hiện hành</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Danh mục</th><th>Tên món</th><th>Giá gốc</th><th>Size</th></tr></thead>
+          <tbody id="menuBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="inventory" class="panel">
+      <h3>Thêm nguyên liệu mới</h3>
+      <div class="row">
+        <label>Tên:</label><input id="newIngName" placeholder="VD: Trân châu đường đen" />
+        <label>Đơn vị:</label><input id="newIngUnit" value="g" style="width:68px;" />
+        <label>Tồn đầu:</label><input id="newIngStock" type="number" value="1000" min="0" style="width:90px;" />
+        <label>Ngưỡng cảnh báo:</label><input id="newIngMin" type="number" value="200" min="0" style="width:90px;" />
+        <button class="primary" onclick="addIngredient()">+ Thêm nguyên liệu</button>
+      </div>
+      <h3>Tồn kho nguyên liệu</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nguyên liệu</th><th>Tồn kho</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Số lượng nhập</th><th>Thao tác</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+      <h4>Nhật ký biến động kho gần đây</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Thời gian</th><th>Nguyên liệu</th><th>Biến động</th><th>Lý do</th></tr></thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="report" class="panel">
+      <div class="row">
+        <button class="secondary" onclick="exportCsv()">Tải báo cáo CSV</button>
+      </div>
+      <div class="cards">
+        <div class="card">Tổng đơn hợp lệ<strong id="totalOrders">0</strong></div>
+        <div class="card">Tổng doanh thu<strong id="totalRevenue">0 đ</strong></div>
+        <div class="card">Tiền mặt<strong id="cashRevenue">0 đ</strong></div>
+        <div class="card">Chuyển khoản<strong id="transferRevenue">0 đ</strong></div>
+      </div>
+      <h4>Món bán chạy</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Món & Size</th><th>Số ly đã bán</th></tr></thead>
+          <tbody id="topItemsBody"></tbody>
+        </table>
+      </div>
+      <h4>Lịch sử đơn hàng</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Thanh toán</th><th>Chi tiết</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this)closeReceipt()">
+    <div class="receipt-modal">
+      <h3 style="margin-bottom:6px;">Phiếu thanh toán lục trà sữa</h3>
+      <p id="rcMeta" style="margin:0 0 12px; font-size:12.5px; color:#64748b;"></p>
+      <div id="rcItems"></div>
+      <div class="receipt-total">
+        <span>Tổng thanh toán</span>
+        <span id="rcTotal">0đ</span>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+        <button class="secondary" onclick="window.print()">In phiếu</button>
+        <button class="primary" onclick="closeReceipt()">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+    let MENU_CACHE = { drinks: [], toppings: [], categories: [] };
+    let CART = [];
+
+    function showToast(msg, type = "info") {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.innerText = msg;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
+    function openReceipt(order) {
+      document.getElementById("rcMeta").innerText = `Mã đơn: ${order.order_code} · ${order.created_at} · ${order.payment_method}`;
+      document.getElementById("rcItems").innerHTML = (order.items || []).map(i =>
+        `<div class="receipt-line"><span>${i.name} (${i.size_code}) x${i.quantity}</span><strong>${Number(i.line_total || 0).toLocaleString()}đ</strong></div>`
+      ).join("");
+      document.getElementById("rcTotal").innerText = `${Number(order.total_amount).toLocaleString()}đ`;
+      document.getElementById("receiptModal").classList.add("open");
     }
 
-    .card strong {
-      display: block;
-      margin-top: 6px;
-git add index.html
-git commit -m "Nang cap giao dien va hieu ung chuyen dong cho he thong luc tra sua"
-git push
+    function closeReceipt() {
+      document.getElementById("receiptModal").classList.remove("open");
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "menu") loadMenuTab();
+      if (id === "inventory") loadInventory();
+      if (id === "report") loadReport();
+    }
+
+    async function loadMenu() {
+      try {
+        const res = await fetch(`${API}/api/menu`);
+        const data = await res.json();
+        MENU_CACHE = data;
+        document.getElementById("drinkSelect").innerHTML = data.drinks.map(d => `<option value="${d.id}">${d.name} (${Number(d.base_price).toLocaleString()}đ)</option>`).join("");
+        document.getElementById("toppingSelect").innerHTML = `<option value="">Không</option>` + data.toppings.map(t => `<option value="${t.id}">${t.name} (+${Number(t.base_price).toLocaleString()}đ)</option>`).join("");
+        document.getElementById("newCatSelect").innerHTML = data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      } catch (e) {
+        showToast("Không kết nối được API tại 127.0.0.1:8000", "warn");
+      }
+    }
+
+    function addToCart() {
+      const drinkId =
 @'
 <!DOCTYPE html>
 <html lang="vi">
@@ -355,7 +348,6 @@ git push
       --matcha-900: #14532d;
       --matcha-700: #15803d;
       --matcha-600: #16a34a;
-      --matcha-400: #4ade80;
       --matcha-100: #dcfce7;
       --matcha-50: #f2fbf5;
       --teal-700: #0f766e;
@@ -363,90 +355,312 @@ git push
       --cream: #f6faf7;
       --ink: #0f172a;
       --muted: #475569;
-      --glass: rgba(255, 255, 255, 0.84);
-      --glass-strong: rgba(255, 255, 255, 0.96);
       --border: rgba(21, 128, 61, 0.16);
-      --shadow-soft: 0 10px 30px rgba(20, 83, 45, 0.08);
-      --shadow-float: 0 18px 42px rgba(20, 83, 45, 0.15);
+      --shadow-soft: 0 10px 28px rgba(20, 83, 45, 0.08);
+      --shadow-float: 0 16px 36px rgba(20, 83, 45, 0.14);
     }
-
     * { box-sizing: border-box; }
-
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-      margin: 0;
-      padding: 28px 20px 72px;
+      font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 28px 20px 64px;
       color: var(--ink);
-      background: var(--cream);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
       background:
         radial-gradient(circle at 15% 15%, rgba(74, 222, 128, 0.18), transparent 42%),
         radial-gradient(circle at 85% 20%, rgba(20, 184, 166, 0.15), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(21, 128, 61, 0.12), transparent 50%);
+        var(--cream);
+      min-height: 100vh;
     }
-
-    .orb {
-      position: absolute;
-      border-radius: 999px;
-      filter: blur(55px);
-      opacity: 0.55;
-      animation: floatOrb 12s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 340px;
-      height: 340px;
-      background: rgba(34, 197, 94, 0.28);
-      top: -80px;
-      left: -60px;
-    }
-
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      background: rgba(13, 148, 136, 0.22);
-      bottom: -100px;
-      right: -70px;
-      animation-delay: -5s;
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, -22px) scale(1.08); }
-    }
-
-    .app-container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
+    .app-container { max-width: 1180px; margin: 0 auto; }
     .hero-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px 26px;
-      box-shadow: var(--shadow-soft);
-      margin-bottom: 18px;
-      animation: popIn 0.45s cubic-bezier(0.
-git add index.html
-git commit -m "Them hieu ung giao dien Matcha Studio va phieu thanh toan"
-git push
-
-git add index.html
-git commit -m "Them hieu ung giao dien Matcha Studio va phieu thanh toan"
-git push
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px 24px; box-shadow: var(--shadow-soft); margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0; font-size: 26px; font-weight: 800;
+      background: linear-gradient(125deg, var(--matcha-950), var(--matcha-700), var(--teal-700));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .hero-badge {
+      font-size: 12.5px; font-weight: 700; color: var(--matcha-900);
+      background: var(--matcha-100); padding: 7px 14px; border-radius: 999px;
+      border: 1px solid rgba(21, 128, 61, 0.24);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tabs button {
+      padding: 11px 18px; cursor: pointer; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92); color: var(--ink); border-radius: 12px;
+      font-weight: 700; font-size: 14px; box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .tabs button:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+    .tabs button.active { background: linear-gradient(135deg, var(--matcha-700), var(--teal-700)); color: #fff; border-color: transparent; }
+    .panel {
+      display: none; margin-top: 18px; background: rgba(255, 255, 255, 0.97);
+      padding: 24px; border-radius: 18px; border: 1px solid var(--border); box-shadow: var(--shadow-soft);
+    }
+    .panel.active { display: block; animation: fadeUp 0.28s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    h3 { margin: 0 0 14px; font-size: 18px; color: var(--matcha-900); }
+    h4 { margin: 20px 0 10px; font-size: 15px; color: var(--ink); }
+    .row {
+      display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center;
+      margin-bottom: 14px; padding: 14px; background: var(--matcha-50);
+      border: 1px solid rgba(21, 128, 61, 0.14); border-radius: 14px;
+    }
+    label { font-size: 13px; font-weight: 700; color: var(--muted); }
+    input, select { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: var(--ink); font-size: 13.5px; }
+    input:focus, select:focus { outline: none; border-color: var(--matcha-600); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
+    button { font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform 0.16s ease; }
+    button:hover { transform: translateY(-1.5px); }
+    button:active { transform: scale(0.97); }
+    button.primary { background: linear-gradient(135deg, var(--matcha-700), var(--matcha-600)); color: #fff; border: none; padding: 9px 16px; border-radius: 10px; }
+    button.secondary { background: linear-gradient(135deg, var(--teal-700), var(--teal-500)); color: #fff; border: none; padding: 9px 15px; border-radius: 10px; }
+    button.danger { background: #dc2626; color: #fff; border: none; padding: 6px 11px; border-radius: 7px; }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid #f1f5f9; padding: 10px 12px; text-align: left; font-size: 13.5px; }
+    th { background: #ecfdf5; color: var(--matcha-950); font-weight: 700; }
+    tbody tr:hover { background: #f7fcf8; }
+    .low { color: #b91c1c; font-weight: 700; background: #fef2f2; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .ok { color: var(--matcha-900); font-weight: 700; background: var(--matcha-100); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+    .cancel { color: #64748b; text-decoration: line-through; opacity: 0.7; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 18px; }
+    .card { background: linear-gradient(150deg, #fff, var(--matcha-50)); border: 1px solid var(--border); padding: 15px 18px; border-radius: 14px; box-shadow: var(--shadow-soft); }
+    .card strong { display: block; margin-top: 6px; font-size: 20px; color: var(--matcha-900); }
+    .result-banner { margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; }
+    .result-banner:empty { display: none; }
+    .result-banner.success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .result-banner.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 9990; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .receipt-modal { width: 100%; max-width: 430px; background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-float); border: 1px solid var(--border); }
+    .receipt-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
+    .receipt-total { display: flex; justify-content: space-between; margin-top: 12px; font-size: 16.5px; font-weight: 800; color: var(--matcha-900); }
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 12px 16px; border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: 700; box-shadow: var(--shadow-float); }
+    .toast.info { background: linear-gradient(135deg, var(--matcha-700), var(--teal-700)); }
+    .toast.warn { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="hero-header">
+      <div>
+        <h1>Hệ thống quản lý lục trà sữa</h1>
+        <p class="hero-subtitle">Quầy POS · Công thức & Size · Kho nguyên liệu · Báo cáo doanh thu</p>
+      </div>
+      <span class="hero-badge">Matcha Studio UI</span>
+    </div>
+    <div class="tabs">
+      <button class="active" onclick="switchTab('pos', this)">Bán hàng (POS)</button>
+      <button onclick="switchTab('menu', this)">Thực đơn & Công thức</button>
+      <button onclick="switchTab('inventory', this)">Kho nguyên liệu</button>
+      <button onclick="switchTab('report', this)">Báo cáo & Đơn hàng</button>
+    </div>
+    <div id="pos" class="panel active">
+      <h3>Thêm món vào giỏ hàng</h3>
+      <div class="row">
+        <label>Món:</label><select id="drinkSelect"></select>
+        <label>Size:</label><select id="sizeSelect"><option value="M">M</option><option value="L">L</option></select>
+        <label>Đường:</label><select id="sugarSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="30%">30%</option></select>
+        <label>Đá:</label><select id="iceSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="Ít đá">Ít đá</option></select>
+        <label>Topping:</label><select id="toppingSelect"><option value="">Không</option></select>
+        <label>SL:</label><input id="qtyInput" type="number" value="1" min="1" style="width:68px;" />
+        <label>Ghi chú:</label><input id="noteInput" placeholder="VD: ít ngọt" style="width:125px;" />
+        <button class="secondary" onclick="addToCart()">+ Thêm vào giỏ</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Món</th><th>Size/Đường/Đá</th><th>Topping</th><th>SL</th><th>Thành tiền</th><th>Xóa</th></tr></thead><tbody id="cartBody"><tr><td colspan="6">Giỏ hàng đang trống</td></tr></tbody></table></div>
+      <div class="row" style="margin-top:14px;">
+        <label>Thanh toán:</label>
+        <select id="paymentSelect"><option value="CASH">Tiền mặt (CASH)</option><option value="TRANSFER">Chuyển khoản (TRANSFER)</option><option value="CARD">Thẻ (CARD)</option></select>
+        <label>Giảm giá (đ):</label><input id="discountInput" type="number" value="0" min="0" step="1000" style="width:110px;" />
+        <button class="primary" onclick="submitOrder()">Thanh toán & Trừ kho</button>
+      </div>
+      <p id="orderResult" class="result-banner"></p>
+    </div>
+    <div id="menu" class="panel">
+      <h3>Thêm món mới vào thực đơn lục trà sữa</h3>
+      <div class="row">
+        <label>Danh mục:</label><select id="newCatSelect"></select>
+        <label>Tên món:</label><input id="newProdName" placeholder="VD: Lục trà nhài sữa" />
+        <label>Giá cơ bản (đ):</label><input id="newProdPrice" type="number" value="35000" min="1000" step="1000" style="width:110px;" />
+        <label>Trà gốc size M (g):</label><input id="newTeaQty" type="number" value="15" min="0" style="width:74px;" />
+        <label>Nguyên liệu phụ:</label><select id="newSubIngSelect"><option value="">Không</option></select>
+        <label>Định lượng phụ (g/ml):</label><input id="newSubQty" type="number" value="40" min="0" style="width:80px;" />
+        <button class="primary" onclick="addProduct()">+ Thêm món</button>
+      </div>
+      <h4>Danh sách món hiện hành</h4>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Danh mục</th><th>Tên món</th><th>Giá gốc</th><th>Size</th></tr></thead><tbody id="menuBody"></tbody></table></div>
+    </div>
+    <div id="inventory" class="panel">
+      <h3>Thêm nguyên liệu mới</h3>
+      <div class="row">
+        <label>Tên:</label><input id="newIngName" placeholder="VD: Trân châu đường đen" />
+        <label>Đơn vị:</label><input id="newIngUnit" value="g" style="width:68px;" />
+        <label>Tồn đầu:</label><input id="newIngStock" type="number" value="1000" min="0" style="width:90px;" />
+        <label>Ngưỡng cảnh báo:</label><input id="newIngMin" type="number" value="200" min="0" style="width:90px;" />
+        <button class="primary" onclick="addIngredient()">+ Thêm nguyên liệu</button>
+      </div>
+      <h3>Tồn kho nguyên liệu</h3>
+      <div class="table-wrap"><table><thead><tr><th>Nguyên liệu</th><th>Tồn kho</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Số lượng nhập</th><th>Thao tác</th></tr></thead><tbody id="invBody"></tbody></table></div>
+      <h4>Nhật ký biến động kho gần đây</h4>
+      <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Nguyên liệu</th><th>Biến động</th><th>Lý do</th></tr></thead><tbody id="logsBody"></tbody></table></div>
+    </div>
+    <div id="report" class="panel">
+      <div class="row"><button class="secondary" onclick="exportCsv()">Tải báo cáo CSV</button></div>
+      <div class="cards">
+        <div class="card">Tổng đơn hợp lệ<strong id="totalOrders">0</strong></div>
+        <div class="card">Tổng doanh thu<strong id="totalRevenue">0 đ</strong></div>
+        <div class="card">Tiền mặt<strong id="cashRevenue">0 đ</strong></div>
+        <div class="card">Chuyển khoản<strong id="transferRevenue">0 đ</strong></div>
+      </div>
+      <h4>Món bán chạy</h4>
+      <div class="table-wrap"><table><thead><tr><th>Món & Size</th><th>Số ly đã bán</th></tr></thead><tbody id="topItemsBody"></tbody></table></div>
+      <h4>Lịch sử đơn hàng</h4>
+      <div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Thanh toán</th><th>Chi tiết</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+    </div>
+  </div>
+  <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this)closeReceipt()">
+    <div class="receipt-modal">
+      <h3 style="margin-bottom:6px;">Phiếu thanh toán lục trà sữa</h3>
+      <p id="rcMeta" style="margin:0 0 12px; font-size:12.5px; color:#64748b;"></p>
+      <div id="rcItems"></div>
+      <div class="receipt-total"><span>Tổng thanh toán</span><span id="rcTotal">0đ</span></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+        <button class="secondary" onclick="window.print()">In phiếu</button>
+        <button class="primary" onclick="closeReceipt()">Xong</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastStack" class="toast-stack"></div>
+  <script>
+    const API = "http://127.0.0.1:8000";
+    let MENU_CACHE = { drinks: [], toppings: [], categories: [] };
+    let CART = [];
+    function showToast(msg, type = "info") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`; el.innerText = msg;
+      document.getElementById("toastStack").appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+    function openReceipt(order) {
+      document.getElementById("rcMeta").innerText = `Mã đơn: ${order.order_code} · ${order.created_at} · ${order.payment_method}`;
+      document.getElementById("rcItems").innerHTML = (order.items || []).map(i => `<div class="receipt-line"><span>${i.name} (${i.size_code}) x${i.quantity}</span><strong>${Number(i.line_total || 0).toLocaleString()}đ</strong></div>`).join("");
+      document.getElementById("rcTotal").innerText = `${Number(order.total_amount).toLocaleString()}đ`;
+      document.getElementById("receiptModal").classList.add("open");
+    }
+    function closeReceipt() { document.getElementById("receiptModal").classList.remove("open"); }
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active"); btn.classList.add("active");
+      if (id === "menu") loadMenuTab();
+      if (id === "inventory") loadInventory();
+      if (id === "report") loadReport();
+    }
+    async function loadMenu() {
+      try {
+        const data = await (await fetch(`${API}/api/menu`)).json();
+        MENU_CACHE = data;
+        document.getElementById("drinkSelect").innerHTML = data.drinks.map(d => `<option value="${d.id}">${d.name} (${Number(d.base_price).toLocaleString()}đ)</option>`).join("");
+        document.getElementById("toppingSelect").innerHTML = `<option value="">Không</option>` + data.toppings.map(t => `<option value="${t.id}">${t.name} (+${Number(t.base_price).toLocaleString()}đ)</option>`).join("");
+        document.getElementById("newCatSelect").innerHTML = data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      } catch (e) { showToast("Không kết nối được API tại 127.0.0.1:8000", "warn"); }
+    }
+    function addToCart() {
+      const drink = MENU_CACHE.drinks.find(d => d.id === Number(document.getElementById("drinkSelect").value));
+      if (!drink) return;
+      const sizeCode = document.getElementById("sizeSelect").value;
+      const sizeObj = (drink.sizes || []).find(s => s.size_code === sizeCode) || { price_delta: 0 };
+      const sugarLevel = document.getElementById("sugarSelect").value;
+      const iceLevel = document.getElementById("iceSelect").value;
+      const topVal = document.getElementById("toppingSelect").value;
+      const quantity = Math.max(1, Number(document.getElementById("qtyInput").value || 1));
+      const note = document.getElementById("noteInput").value.trim();
+      let topPrice = 0, topLabel = "Không";
+      const toppings = [];
+      if (topVal) {
+        const top = MENU_CACHE.toppings.find(t => t.id === Number(topVal));
+        if (top) { topPrice = Number(top.base_price); topLabel = `${top.name} x1`; toppings.push({ topping_id: top.id, quantity: 1 }); }
+      }
+      const unitPrice = Number(drink.base_price) + Number(sizeObj.price_delta) + topPrice;
+      CART.push({ product_id: drink.id, drink_name: drink.name, size_code: sizeCode, sugar_level: sugarLevel, ice_level: iceLevel, quantity, unit_price: unitPrice, line_total: unitPrice * quantity, toppings, top_label: topLabel, note });
+      document.getElementById("noteInput").value = "";
+      renderCart(); showToast(`Đã thêm ${drink.name} vào giỏ`);
+    }
+    function removeFromCart(idx) { CART.splice(idx, 1); renderCart(); showToast("Đã xóa món khỏi giỏ"); }
+    function renderCart() {
+      const body = document.getElementById("cartBody");
+      body.innerHTML = CART.length ? CART.map((c, idx) => `<tr><td>${c.drink_name}${c.note ? ` <em>(${c.note})</em>` : ""}</td><td>Size ${c.size_code} · Đ ${c.sugar_level} · Đá ${c.ice_level}</td><td>${c.top_label}</td><td>${c.quantity}</td><td><strong>${Number(c.line_total).toLocaleString()}đ</strong></td><td><button class="danger" onclick="removeFromCart(${idx})">Xóa</button></td></tr>`).join("") : `<tr><td colspan="6">Giỏ hàng đang trống</td></tr>`;
+    }
+    async function submitOrder() {
+      if (!CART.length) addToCart();
+      if (!CART.length) return;
+      const res = await fetch(`${API}/api/orders`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payment_method: document.getElementById("paymentSelect").value, discount_amount: Number(document.getElementById("discountInput").value || 0), items: CART.map(c => ({ product_id: c.product_id, size_code: c.size_code, sugar_level: c.sugar_level, ice_level: c.ice_level, quantity: c.quantity, note: c.note || null, toppings: c.toppings })) })
+      });
+      const data = await res.json();
+      const banner = document.getElementById("orderResult");
+      if (res.ok) {
+        CART = []; renderCart();
+        banner.className = "result-banner success";
+        banner.innerText = `Thành công! Mã đơn: ${data.order_code} (${data.payment_method}) - Tổng thanh toán: ${Number(data.total_amount).toLocaleString()}đ`;
+        openReceipt(data); showToast(`Đã tạo đơn ${data.order_code}`);
+      } else {
+        banner.className = "result-banner error"; banner.innerText = `Lỗi: ${data.detail}`;
+        showToast(data.detail || "Lỗi tạo đơn hàng", "warn");
+      }
+    }
+    async function loadMenuTab() {
+      await loadMenu();
+      const inv = await (await fetch(`${API}/api/ingredients`)).json();
+      document.getElementById("newSubIngSelect").innerHTML = `<option value="">Không</option>` + inv.map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join("");
+      const allProds = [...MENU_CACHE.drinks, ...MENU_CACHE.toppings];
+      document.getElementById("menuBody").innerHTML = allProds.map(p => `<tr><td>${p.id}</td><td>${p.category_name}</td><td><strong>${p.name}</strong></td><td>${Number(p.base_price).toLocaleString()}đ</td><td>${p.sizes.map(s => `${s.size_code}(+${Number(s.price_delta).toLocaleString()})`).join(", ")}</td></tr>`).join("");
+    }
+    async function addProduct() {
+      const res = await fetch(`${API}/api/menu/products`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category_id: Number(document.getElementById("newCatSelect").value), name: document.getElementById("newProdName").value, base_price: Number(document.getElementById("newProdPrice").value || 30000), tea_grams_m: Number(document.getElementById("newTeaQty").value || 0), second_ing_id: document.getElementById("newSubIngSelect").value ? Number(document.getElementById("newSubIngSelect").value) : null, second_qty_m: Number(document.getElementById("newSubQty").value || 0) })
+      });
+      if (res.ok) { document.getElementById("newProdName").value = ""; loadMenuTab(); showToast("Đã thêm món mới vào thực đơn"); }
+      else { const err = await res.json(); showToast(err.detail || "Không thể thêm món", "warn"); }
+    }
+    async function loadInventory() {
+      const [rows, logs] = await Promise.all([(await fetch(`${API}/api/ingredients`)).json(), (await fetch(`${API}/api/ingredients/logs`)).json()]);
+      document.getElementById("invBody").innerHTML = rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.stock_quantity} ${r.unit}</td><td>${r.min_threshold} ${r.unit}</td><td><span class="${r.is_low_stock ? 'low' : 'ok'}">${r.is_low_stock ? 'Sắp hết' : 'Đủ hàng'}</span></td><td><input id="restockQty_${r.id}" type="number" value="100" min="1" style="width:76px;" /> ${r.unit}</td><td><button onclick="restock(${r.id})">Nhập kho</button></td></tr>`).join("");
+      document.getElementById("logsBody").innerHTML = logs.length ? logs.map(l => `<tr><td>${l.time}</td><td>${l.ingredient_name}</td><td><strong>${l.delta > 0 ? "+" + l.delta : l.delta} ${l.unit}</strong></td><td>${l.reason}</td></tr>`).join("") : `<tr><td colspan="4">Chưa có biến động kho</td></tr>`;
+    }
+    async function addIngredient() {
+      const res = await fetch(`${API}/api/ingredients`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: document.getElementById("newIngName").value, unit: document.getElementById("newIngUnit").value, stock_quantity: Number(document.getElementById("newIngStock").value || 0), min_threshold: Number(document.getElementById("newIngMin").value || 0) })
+      });
+      if (res.ok) { document.getElementById("newIngName").value = ""; loadInventory(); showToast("Đã thêm nguyên liệu mới"); }
+      else { const err = await res.json(); showToast(err.detail || "Không thể thêm nguyên liệu", "warn"); }
+    }
+    async function restock(id) {
+      const qty = Number(document.getElementById(`restockQty_${id}`)?.value || 100);
+      await fetch(`${API}/api/ingredients/${id}/restock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ added_quantity: qty }) });
+      loadInventory(); showToast(`Đã nhập thêm +${qty} vào kho`);
+    }
+    async function loadReport() {
+      const [sum, orders] = await Promise.all([(await fetch(`${API}/api/reports/summary`)).json(), (await fetch(`${API}/api/orders`)).json()]);
+      document.getElementById("totalOrders").innerText = sum.total_orders;
+      document.getElementById("totalRevenue").innerText = `${Number(sum.total_revenue).toLocaleString()} đ`;
+      document.getElementById("cashRevenue").innerText = `${Number(sum.by_payment?.CASH || 0).toLocaleString()} đ`;
+      document.getElementById("transferRevenue").innerText = `${Number(sum.by_payment?.TRANSFER || 0).toLocaleString()} đ`;
+      document.getElementById("topItemsBody").innerHTML = sum.top_items.length ? sum.top_items.map(t => `<tr><td>${t.name}</td><td><strong>${t.quantity}</strong></td></tr>`).join("") : `<tr><td colspan="2">Chưa có đơn hàng hợp lệ</td></tr>`;
+      document.getElementById("ordersBody").innerHTML = orders.map(o => {
+        const desc = o.items.map(i => `${i.name} [${i.size_code}, Đ:${i.sugar_level}, Đá:${i.ice_level}] x${i.quantity}${i.toppings.length ? " + " + i.toppings.join(", ") : ""}${i.note ? " (" + i.note + ")" : ""}`).join("; ");
+        return `<tr class="${o.status === "CANCELLED" ? "cancel" : ""}"><td><strong>${o.order_code}</strong></td><td>${o.created_at}</td><td>${o.payment_method || "CASH"}</td><td>${desc}</td><td><strong>${Number(o.total_amount).toLocaleString()}đ</strong></td><td>${o.status}</td><td>${o.status === "PAID" ? `<button class="danger" onclick="cancelOrder('${o.order_code}')">Hủy & Hoàn kho</button>` : ""}</td></tr>`;
+      }).join("");
+    }
+    async function cancelOrder(code) { await fetch(`${API}/api/orders/${code}/cancel`, { method: "POST" }); loadReport(); showToast(`Đã hủy đơn ${code} và hoàn kho`); }
+    function exportCsv() { window.open(`${API}/api/reports/export.csv`, "_blank"); showToast("Đang tải báo cáo CSV..."); }
+    loadMenu();
+  </script>
+</body>
+</html>
