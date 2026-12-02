@@ -1,9 +1,12 @@
-﻿import json
+﻿import csv
+import io
+import json
 import os
 from datetime import datetime
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "store_data.json")
@@ -47,6 +50,7 @@ DEFAULT_STATE = {
         "topping:3": [[4, 30.0]],
     },
     "orders": [],
+    "stock_logs": [],
     "next_product_id": 4,
     "next_ingredient_id": 5,
 }
@@ -54,13 +58,25 @@ DEFAULT_STATE = {
 def load_state():
     if os.path.exists(DATA_FILE):
         with open(DATA_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+        data.setdefault("stock_logs", [])
+        return data
     save_state(DEFAULT_STATE)
     return json.loads(json.dumps(DEFAULT_STATE))
 
 def save_state(state):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+
+def add_stock_log(ing_id: int, ing_name: str, unit: str, delta: float, reason: str):
+    STATE["stock_logs"].append({
+        "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "ingredient_id": ing_id,
+        "ingredient_name": ing_name,
+        "unit": unit,
+        "delta": round(delta, 2),
+        "reason": reason,
+    })
 
 STATE = load_state()
 
@@ -112,7 +128,7 @@ class IngredientCreateInput(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "ok", "mode": "persistent_json", "service": "Quản Lý Lục Trà Sữa"}
+    return {"status": "ok", "mode": "persistent_json_v2", "service": "Quản Lý Lục Trà Sữa"}
 
 @app.get("/api/menu")
 def get_menu():
@@ -126,6 +142,8 @@ def create_product(payload: ProductCreateInput):
     cat = next((c for c in STATE["categories"] if c["id"] == payload.category_id), None)
     if not cat:
         raise HTTPException(status_code=404, detail="Danh mục không tồn tại.")
+    if not payload.name.strip():
+        raise HTTPException(status_code=400, detail="Tên món không được để trống.")
     pid = STATE["next_product_id"]
     STATE["next_product_id"] += 1
     is_topping = payload.category_id == 3
@@ -190,7 +208,8 @@ def create_order(order: OrderCreateInput):
                 needed_totals[ing_id] = needed_totals.get(ing_id, 0.0) + float(qty_need) * t.quantity * item.quantity
 
         unit_price = float(drink["base_price"]) + float(size_delta) + top_price_total
-        subtotal += unit_price * item.quantity
+        line_total = unit_price * item.quantity
+        subtotal += line_total
         for ing_id, qty_need in STATE["recipes"].get(f"{item.product_id}:{item.size_code}", []):
             needed_totals[ing_id] = needed_totals.get(ing_id, 0.0) + float(qty_need) * item.quantity
 
@@ -201,8 +220,9 @@ def create_order(order: OrderCreateInput):
             "ice_level": item.ice_level,
             "quantity": item.quantity,
             "unit_price": unit_price,
+            "line_total": line_total,
             "toppings": top_names,
-            "note": item.note,
+            "note": item.note or "",
         })
 
     for ing_id, req_qty in needed_totals.items():
@@ -213,13 +233,14 @@ def create_order(order: OrderCreateInput):
                 detail=f"Không đủ nguyên liệu '{ing['name']}' (cần {req_qty}{ing['unit']}, còn {ing['stock_quantity']}{ing['unit']})."
             )
 
+    order_code = "LTS" + datetime.now().strftime("%Y%m%d%H%M%S%f")[-10:]
     for ing_id, req_qty in needed_totals.items():
         ing = ing_map.get(ing_id)
-        if ing:
+        if ing and req_qty > 0:
             ing["stock_quantity"] = round(float(ing["stock_quantity"]) - req_qty, 2)
+            add_stock_log(ing["id"], ing["name"], ing["unit"], -req_qty, f"Bán đơn {order_code}")
 
     total_amount = max(0.0, subtotal - float(order.discount_amount))
-    order_code = "LTS" + datetime.now().strftime("%Y%m%d%H%M%S%f")[-10:]
     record = {
         "order_code": order_code,
         "cashier_id": order.cashier_id,
@@ -246,8 +267,9 @@ def cancel_order(order_code: str):
             o["status"] = "CANCELLED"
             for ing_id_str, qty in o.get("deducted", {}).items():
                 ing = ing_map.get(int(ing_id_str))
-                if ing:
+                if ing and float(qty) > 0:
                     ing["stock_quantity"] = round(float(ing["stock_quantity"]) + float(qty), 2)
+                    add_stock_log(ing["id"], ing["name"], ing["unit"], float(qty), f"Hoàn kho hủy đơn {order_code}")
             save_state(STATE)
             return o
     raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
@@ -259,18 +281,26 @@ def list_ingredients():
         for i in STATE["ingredients"]
     ]
 
+@app.get("/api/ingredients/logs")
+def list_stock_logs():
+    return list(reversed(STATE["stock_logs"][-50:]))
+
 @app.post("/api/ingredients")
 def create_ingredient(payload: IngredientCreateInput):
+    if not payload.name.strip():
+        raise HTTPException(status_code=400, detail="Tên nguyên liệu không được để trống.")
     iid = STATE["next_ingredient_id"]
     STATE["next_ingredient_id"] += 1
     item = {
         "id": iid,
         "name": payload.name.strip(),
-        "unit": payload.unit.strip(),
+        "unit": payload.unit.strip() or "g",
         "stock_quantity": float(payload.stock_quantity),
         "min_threshold": float(payload.min_threshold),
     }
     STATE["ingredients"].append(item)
+    if item["stock_quantity"] > 0:
+        add_stock_log(item["id"], item["name"], item["unit"], item["stock_quantity"], "Khởi tạo tồn đầu")
     save_state(STATE)
     return {**item, "is_low_stock": item["stock_quantity"] <= item["min_threshold"]}
 
@@ -280,7 +310,9 @@ def restock_ingredient(ingredient_id: int, payload: RestockInput):
         raise HTTPException(status_code=400, detail="Số lượng nhập phải lớn hơn 0.")
     for i in STATE["ingredients"]:
         if i["id"] == ingredient_id:
-            i["stock_quantity"] = round(float(i["stock_quantity"]) + float(payload.added_quantity), 2)
+            qty = round(float(payload.added_quantity), 2)
+            i["stock_quantity"] = round(float(i["stock_quantity"]) + qty, 2)
+            add_stock_log(i["id"], i["name"], i["unit"], qty, "Nhập thêm kho")
             save_state(STATE)
             return {**i, "is_low_stock": float(i["stock_quantity"]) <= float(i["min_threshold"])}
     raise HTTPException(status_code=404, detail="Không tìm thấy nguyên liệu.")
@@ -289,7 +321,10 @@ def restock_ingredient(ingredient_id: int, payload: RestockInput):
 def get_summary():
     paid_orders = [o for o in STATE["orders"] if o.get("status") != "CANCELLED"]
     item_counts = {}
+    by_payment = {}
     for o in paid_orders:
+        pm = o.get("payment_method", "CASH")
+        by_payment[pm] = round(by_payment.get(pm, 0.0) + float(o["total_amount"]), 2)
         for it in o.get("items", []):
             key = f"{it['name']} ({it['size_code']})"
             item_counts[key] = item_counts.get(key, 0) + int(it["quantity"])
@@ -297,5 +332,27 @@ def get_summary():
     return {
         "total_orders": len(paid_orders),
         "total_revenue": sum(float(o["total_amount"]) for o in paid_orders),
+        "by_payment": by_payment,
         "top_items": top_items,
     }
+
+@app.get("/api/reports/export.csv")
+def export_orders_csv():
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["Ma_don", "Thoi_gian", "Thanh_toan", "Tam_tinh", "Giam_gia", "Tong_tien", "Trang_thai", "Chi_tiet_mon"])
+    for o in reversed(STATE["orders"]):
+        desc = " | ".join(
+            f"{i['name']} ({i['size_code']}) x{i['quantity']}" + (f" [{', '.join(i['toppings'])}]" if i.get("toppings") else "")
+            for i in o.get("items", [])
+        )
+        writer.writerow([
+            o["order_code"], o["created_at"], o.get("payment_method", "CASH"),
+            o["subtotal"], o["discount_amount"], o["total_amount"], o["status"], desc
+        ])
+    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    return StreamingResponse(
+        io.BytesIO(csv_bytes),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="bao_cao_luc_tra_sua.csv"'},
+    )
