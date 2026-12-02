@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Quản Lý Lục Trà Sữa</title>
+  <style>
+    :root {
+      --green-dark: #1f5c3a;
+      --green-main: #2e7d52;
+      --green-light: #e8f5ee;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce5e0;
+      --accent: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 18px; }
+    header span { font-size: 13px; opacity: 0.9; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      padding: 16px 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--green-main);
+      color: #fff;
+      border-color: var(--green-main);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .drink-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drink-card h3 { font-size: 15px; color: var(--green-dark); }
+    .drink-cat { font-size: 12px; color: var(--muted); }
+    .drink-price { font-weight: bold; font-size: 14px; }
+    .btn-select {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 1px solid var(--green-main);
+      padding: 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-select:hover { background: var(--green-main); color: #fff; }
+
+    .custom-box {
+      background: var(--green-light);
+      border: 1px solid #b7dec8;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .custom-box h2 { font-size: 15px; margin-bottom: 10px; color: var(--green-dark); }
+    .option-row { margin-bottom: 10px; }
+    .option-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #9ecab2;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chip.selected {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--green-dark);
+    }
+
+    .btn-add-cart {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--green-main);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .cart-list {
+      max-height: 340px;
+      overflow-y: auto;
+      margin: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+    }
+    .cart-item {
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .btn-remove {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+    .total-line {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--green-dark);
+      margin-top: 8px;
+    }
+
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .orders-section {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      padding: 0 24px;
+    }
+    .order-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LỤC TRÀ SỮA POS — QUẦY THU NGÂN</h1>
+    <span>Chi nhánh chính • Ca sáng</span>
+  </header>
+
+  <main class="container">
+    <!-- Cột trái: Thực đơn & Tùy chỉnh ly -->
+    <section class="panel">
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+
+      <div class="custom-box" id="customBox">
+        <h2>Tùy chỉnh món: <span id="selectedDrinkName">Lục trà đào miếng</span></h2>
+
+        <div class="option-row">
+          <label>Size ly</label>
+          <div class="chip-group" id="sizeOptions">
+            <button type="button" class="chip selected" data-size="M" data-delta="0">Size M (+0đ)</button>
+            <button type="button" class="chip" data-size="L" data-delta="6000">Size L (+6.000đ)</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label>Mức đường</label>
+          <div class="chip-group" id="sugarOptions">
+            <button type="button" class="chip" data-val="0%">0%</button>
+            <button type="button" class="chip" data-val="50%">50%</button>
+            <button type="button" class="chip" data-val="70%">70%</button>
+            <button type="button" class="chip selected" data-val="100%">100%</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label>Mức đá</label>
+          <div class="chip-group" id="iceOptions">
+            <button type="button" class="chip" data-val="0%">0%</button>
+            <button type="button" class="chip" data-val="50%">50%</button>
+            <button type="button" class="chip selected" data-val="100%">100%</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label>Topping thêm</label>
+          <div class="chip-group" id="toppingOptions"></div>
+        </div>
+
+        <div class="option-row">
+          <label>Ghi chú pha chế</label>
+          <input type="text" id="itemNote" placeholder="VD: Ít đá, để riêng topping..." />
+        </div>
+
+        <button type="button" class="btn-add-cart" id="btnAddToCart">
+          Thêm vào đơn hàng (<span id="previewUnitPrice">32.000đ</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- Cột phải: Hóa đơn hiện tại -->
+    <aside class="panel">
+      <h2>Đơn hàng hiện tại</h2>
+      <div class="cart-list" id="cartList">
+        <p style="color: var(--muted); font-size: 13px; padding: 12px 0;">Chưa có món nào trong đơn.</p>
+      </div>
+
+      <div class="option-row">
+        <label>Phương thức thanh toán</label>
+        <select id="paymentMethod">
+          <option value="Tiền mặt">Tiền mặt</option>
+          <option value="Chuyển khoản">Chuyển khoản QR</option>
+          <option value="Thẻ">Thẻ</option>
+        </select>
+      </div>
+
+      <div class="summary-line">
+        <span>Tạm tính:</span>
+        <strong id="subtotalText">0đ</strong>
+      </div>
+      <div class="summary-line total-line">
+        <span>Tổng thanh toán:</span>
+        <span id="totalText">0đ</span>
+      </div>
+
+      <button type="button" class="btn-checkout" id="btnCheckout">Thanh toán & Gửi pha chế</button>
+    </aside>
+  </main>
+
+  <!-- Danh sách đơn đã tạo để theo dõi trạng thái -->
+  <section class="orders-section">
+    <div class="panel">
+      <h2>Đơn hàng gần đây (Nhấn trạng thái để chuyển bước)</h2>
+      <div id="recentOrders" style="margin-top: 10px; font-size: 13px; color: var(--muted);">
+        Chưa có đơn hàng nào được tạo trong ca.
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const DRINKS = [
+      { id: 1, name: "Lục trà nhài nguyên chất", category: "Lục trà", basePrice: 25000, sizeLDelta: 5000 },
+      { id: 2, name: "Lục trà đào miếng", category: "Lục trà", basePrice: 32000, sizeLDelta: 6000 },
+      { id: 3, name: "Lục trà vải thanh mát", category: "Lục trà", basePrice: 32000, sizeLDelta: 6000 },
+      { id: 4, name: "Trà sữa lục trà truyền thống", category: "Trà sữa", basePrice: 30000, sizeLDelta: 6000 },
+      { id: 5, name: "Trà sữa ô long lục trà", category: "Trà sữa", basePrice: 35000, sizeLDelta: 7000 }
+    ];
+
+    const TOPPINGS = [
+      { id: 101, name: "Trân châu trắng", price: 7000 },
+      { id: 102, name: "Thạch đào giòn", price: 8000 },
+      { id: 103, name: "Kem cheese mặn", price: 10000 }
+    ];
+
+    const STATUS_FLOW = ["Chờ pha chế", "Đang pha chế", "Hoàn thành"];
+
+    let activeCategory = "Tất cả";
+    let selectedDrink = DRINKS[1];
+    let selectedSize = "M";
+    let selectedSugar = "100%";
+    let selectedIce = "100%";
+    let selectedToppings = [];
+    let cart = [];
+    let orders = [];
+
+    const formatVND = (n) => n.toLocaleString("vi-VN") + "đ";
+
+    function renderCategories() {
+      const cats = ["Tất cả", "Lục trà", "Trà sữa"];
+      const box = document.getElementById("categoryTabs");
+      box.innerHTML = "";
+      cats.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (c === activeCategory ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          activeCategory = c;
+          renderCategories();
+          renderDrinks();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderDrinks() {
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+      const list = activeCategory === "Tất cả"
+        ? DRINKS
+        : DRINKS.filter((d) => d.category === activeCategory);
+
+      list.forEach((d) => {
+        const card = document.createElement("div");
+        card.className = "drink-card";
+        card.innerHTML = `
+          <div>
+            <div class="drink-cat">${d.category}</div>
+            <h3>${d.name}</h3>
+          </div>
+          <div>
+            <div class="drink-price">Từ ${formatVND(d.basePrice)}</div>
+            <button type="button" class="btn-select" style="width:100%;margin-top:6px;">Chọn món</button>
+          </div>
+        `;
+        card.querySelector(".btn-select").onclick = () => {
+          selectedDrink = d;
+          selectedSize = "M";
+          selectedToppings = [];
+          updateCustomUI();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderToppings() {
+      const box = document.getElementById("toppingOptions");
+      box.innerHTML = "";
+      TOPPINGS.forEach((t) => {
+        const isSel = selectedToppings.some((x) => x.id === t.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (isSel ? " selected" : "");
+        btn.textContent = `+ ${t.name} (${formatVND(t.price)})`;
+        btn.onclick = () => {
+          if (isSel) {
+            selectedToppings = selectedToppings.filter((x) => x.id !== t.id);
+          } else {
+            selectedToppings.push(t);
+          }
+          updateCustomUI();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function calcUnitPrice() {
+      const sizeExtra = selectedSize === "L" ? selectedDrink.sizeLDelta : 0;
+      const topSum = selectedToppings.reduce((s, t) => s + t.price, 0);
+      return selectedDrink.basePrice + sizeExtra + topSum;
+    }
+
+    function updateCustomUI() {
+      document.getElementById("selectedDrinkName").textContent = selectedDrink.name;
+
+      const sizeBox = document.getElementById("sizeOptions");
+      sizeBox.innerHTML = `
+        <button type="button" class="chip ${selectedSize === "M" ? "selected" : ""}" data-size="M">Size M (+0đ)</button>
+        <button type="button" class="chip ${selectedSize === "L" ? "selected" : ""}" data-size="L">Size L (+${formatVND(selectedDrink.sizeLDelta)})</button>
+      `;
+      sizeBox.querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => {
+          selectedSize = btn.dataset.size;
+          updateCustomUI();
+        };
+      });
+
+      document.querySelectorAll("#sugarOptions .chip").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.val === selectedSugar);
+        btn.onclick = () => {
+          selectedSugar = btn.dataset.val;
+          updateCustomUI();
+        };
+      });
+
+      document.querySelectorAll("#iceOptions .chip").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.val === selectedIce);
+        btn.onclick = () => {
+          selectedIce = btn.dataset.val;
+          updateCustomUI();
+        };
+      });
+
+      renderToppings();
+      document.getElementById("previewUnitPrice").textContent = formatVND(calcUnitPrice());
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById("cartList");
+      if (cart.length === 0) {
+        listEl.innerHTML = `<p style="color: var(--muted); font-size: 13px; padding: 12px 0;">Chưa có món nào trong đơn.</p>`;
+        document.getElementById("subtotalText").textContent = "0đ";
+        document.getElementById("totalText").textContent = "0đ";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, idx) => {
+        total += item.unitPrice;
+        const topText = item.toppings.length
+          ? "Topping: " + item.toppings.map((t) => t.name).join(", ")
+          : "Không topping";
+        const noteText = item.note ? ` • Ghi chú: ${item.note}` : "";
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <div>
+            <strong>${item.drinkName} (Size ${item.size})</strong>
+            <div class="cart-meta">Đường ${item.sugar} • Đá ${item.ice} • ${topText}${noteText}</div>
+          </div>
+          <div style="text-align:right;">
+            <div><strong>${formatVND(item.unitPrice)}</strong></div>
+            <button type="button" class="btn-remove" style="margin-top:4px;">Xóa</button>
+          </div>
+        `;
+        div.querySelector(".btn-remove").onclick = () => {
+          cart.splice(idx, 1);
+          renderCart();
+        };
+        listEl.appendChild(div);
+      });
+
+      document.getElementById("subtotalText").textContent = formatVND(total);
+      document.getElementById("totalText").textContent = formatVND(total);
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("recentOrders");
+      if (orders.length === 0) return;
+      box.innerHTML = orders.map((o, i) => `
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text);">
+          <div>
+            <strong>#${o.code}</strong> • ${o.itemsCount} ly • <strong>${formatVND(o.total)}</strong> (${o.method})
+          </div>
+          <span class="order-badge" onclick="cycleStatus(${i})">${o.status}</span>
+        </div>
+      `).join("");
+    }
+
+    window.cycleStatus = (index) => {
+      const cur = orders[index].status;
+      const nextIdx = (STATUS_FLOW.indexOf(cur) + 1) % STATUS_FLOW.length;
+      orders[index].status = STATUS_FLOW[nextIdx];
+      renderOrders();
+    };
+
+    document.getElementById("btnAddToCart").onclick = () => {
+      cart.push({
+        drinkId: selectedDrink.id,
+        drinkName: selectedDrink.name,
+        size: selectedSize,
+        sugar: selectedSugar,
+        ice: selectedIce,
+        toppings: [...selectedToppings],
+        note: document.getElementById("itemNote").value.trim(),
+        unitPrice: calcUnitPrice()
+      });
+      document.getElementById("itemNote").value = "";
+      renderCart();
+    };
+
+    document.getElementById("btnCheckout").onclick = () => {
+      if (cart.length === 0) {
+        alert("Vui lòng chọn ít nhất một món trước khi thanh toán.");
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.unitPrice, 0);
+      const code = "DH" + String(orders.length + 1).padStart(3, "0");
+      orders.unshift({
+        code,
+        itemsCount: cart.length,
+        total,
+        method: document.getElementById("paymentMethod").value,
+        status: "Chờ pha chế"
+      });
+      cart = [];
+      renderCart();
+      renderOrders();
+      alert(`Đã tạo đơn ${code} — Tổng tiền: ${formatVND(total)}`);
+    };
+
+    renderCategories();
+    renderDrinks();
+    updateCustomUI();
+    renderCart();
+  </script>
+</body>
+</html>
