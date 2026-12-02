@@ -4,41 +4,77 @@
   <meta charset="UTF-8" />
   <title>Quản Lý Lục Trà Sữa</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7f5; color: #1f2937; }
-    .tabs button { padding: 10px 16px; margin-right: 8px; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; }
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f2f7f3; color: #1f2937; }
+    h1 { color: #14532d; margin-bottom: 12px; }
+    .tabs button { padding: 10px 16px; margin-right: 8px; cursor: pointer; border: 1px solid #86efac; background: #fff; border-radius: 6px; font-weight: 600; }
     .tabs button.active { background: #15803d; color: #fff; border-color: #15803d; }
-    .panel { display: none; margin-top: 20px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .panel { display: none; margin-top: 18px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #d1fae5; }
     .panel.active { display: block; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input, select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: #f0fdf4; }
     .low { color: #b91c1c; font-weight: bold; }
     .ok { color: #15803d; font-weight: bold; }
+    .cancel { color: #6b7280; text-decoration: line-through; }
     button.primary { background: #15803d; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    button.danger { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    .cards { display: flex; gap: 16px; margin-bottom: 14px; }
+    .card { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; }
   </style>
 </head>
 <body>
   <h1>Hệ thống quản lý lục trà sữa</h1>
   <div class="tabs">
     <button class="active" onclick="switchTab('pos', this)">Bán hàng (POS)</button>
+    <button onclick="switchTab('menu', this)">Thực đơn & Công thức</button>
     <button onclick="switchTab('inventory', this)">Kho nguyên liệu</button>
-    <button onclick="switchTab('report', this)">Báo cáo doanh thu</button>
+    <button onclick="switchTab('report', this)">Báo cáo & Đơn hàng</button>
   </div>
 
   <div id="pos" class="panel active">
-    <h3>Tạo đơn hàng</h3>
-    <label>Món:</label>
-    <select id="drinkSelect"></select>
-    <label>Size:</label>
-    <select id="sizeSelect"><option value="M">M</option><option value="L">L</option></select>
-    <label>Topping:</label>
-    <select id="toppingSelect"><option value="">Không</option></select>
-    <label>Số lượng:</label>
-    <input id="qtyInput" type="number" value="1" min="1" style="width:60px;" />
-    <button class="primary" onclick="submitOrder()">Thanh toán & Trừ kho</button>
-    <p id="orderResult"></p>
+    <h3>Tạo đơn hàng lục trà sữa</h3>
+    <div class="row">
+      <label>Món:</label><select id="drinkSelect"></select>
+      <label>Size:</label><select id="sizeSelect"><option value="M">M</option><option value="L">L</option></select>
+      <label>Đường:</label><select id="sugarSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="30%">30%</option></select>
+      <label>Đá:</label><select id="iceSelect"><option value="100%">100%</option><option value="70%">70%</option><option value="50%">50%</option><option value="Ít đá">Ít đá</option></select>
+      <label>Topping:</label><select id="toppingSelect"><option value="">Không</option></select>
+      <label>SL:</label><input id="qtyInput" type="number" value="1" min="1" style="width:65px;" />
+      <label>Giảm giá (đ):</label><input id="discountInput" type="number" value="0" min="0" step="1000" style="width:95px;" />
+      <button class="primary" onclick="submitOrder()">Thanh toán & Trừ kho</button>
+    </div>
+    <p id="orderResult" style="font-weight:600;"></p>
+  </div>
+
+  <div id="menu" class="panel">
+    <h3>Thêm món mới vào thực đơn lục trà sữa</h3>
+    <div class="row">
+      <label>Danh mục:</label><select id="newCatSelect"></select>
+      <label>Tên món:</label><input id="newProdName" placeholder="VD: Lục trà xoài kem cheese" />
+      <label>Giá cơ bản (đ):</label><input id="newProdPrice" type="number" value="35000" min="1000" step="1000" style="width:100px;" />
+      <label>Trà gốc size M (g):</label><input id="newTeaQty" type="number" value="15" min="0" style="width:70px;" />
+      <label>Nguyên liệu phụ:</label><select id="newSubIngSelect"><option value="">Không</option></select>
+      <label>Định lượng phụ (g/ml):</label><input id="newSubQty" type="number" value="40" min="0" style="width:75px;" />
+      <button class="primary" onclick="addProduct()">+ Thêm món</button>
+    </div>
+    <h4>Danh sách món hiện hành</h4>
+    <table>
+      <thead><tr><th>ID</th><th>Danh mục</th><th>Tên món</th><th>Giá gốc</th><th>Size</th></tr></thead>
+      <tbody id="menuBody"></tbody>
+    </table>
   </div>
 
   <div id="inventory" class="panel">
+    <h3>Thêm nguyên liệu mới</h3>
+    <div class="row">
+      <label>Tên:</label><input id="newIngName" placeholder="VD: Mứt xoài" />
+      <label>Đơn vị:</label><input id="newIngUnit" value="g" style="width:65px;" />
+      <label>Tồn đầu:</label><input id="newIngStock" type="number" value="1000" min="0" style="width:85px;" />
+      <label>Ngưỡng cảnh báo:</label><input id="newIngMin" type="number" value="200" min="0" style="width:85px;" />
+      <button class="primary" onclick="addIngredient()">+ Thêm nguyên liệu</button>
+    </div>
     <h3>Tồn kho nguyên liệu</h3>
     <table>
       <thead><tr><th>Nguyên liệu</th><th>Tồn kho</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Nhập thêm</th></tr></thead>
@@ -47,9 +83,20 @@
   </div>
 
   <div id="report" class="panel">
-    <h3>Báo cáo doanh thu</h3>
-    <p>Tổng số đơn hàng: <strong id="totalOrders">0</strong></p>
-    <p>Tổng doanh thu: <strong id="totalRevenue">0</strong> đ</p>
+    <div class="cards">
+      <div class="card">Tổng đơn hợp lệ: <strong id="totalOrders">0</strong></div>
+      <div class="card">Tổng doanh thu: <strong id="totalRevenue">0</strong> đ</div>
+    </div>
+    <h4>Món bán chạy</h4>
+    <table>
+      <thead><tr><th>Món & Size</th><th>Số ly đã bán</th></tr></thead>
+      <tbody id="topItemsBody"></tbody>
+    </table>
+    <h4>Lịch sử đơn hàng</h4>
+    <table>
+      <thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Chi tiết</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody id="ordersBody"></tbody>
+    </table>
   </div>
 
   <script>
@@ -59,31 +106,81 @@
       document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       btn.classList.add("active");
+      if (id === "menu") loadMenuTab();
       if (id === "inventory") loadInventory();
       if (id === "report") loadReport();
     }
+
     async function loadMenu() {
       const res = await fetch(`${API}/api/menu`);
       const data = await res.json();
       document.getElementById("drinkSelect").innerHTML = data.drinks.map(d => `<option value="${d.id}">${d.name} (${Number(d.base_price).toLocaleString()}đ)</option>`).join("");
       document.getElementById("toppingSelect").innerHTML = `<option value="">Không</option>` + data.toppings.map(t => `<option value="${t.id}">${t.name} (+${Number(t.base_price).toLocaleString()}đ)</option>`).join("");
+      document.getElementById("newCatSelect").innerHTML = data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
     }
+
+    async function loadMenuTab() {
+      await loadMenu();
+      const [menuRes, invRes] = await Promise.all([fetch(`${API}/api/menu`), fetch(`${API}/api/ingredients`)]);
+      const menu = await menuRes.json();
+      const inv = await invRes.json();
+      document.getElementById("newSubIngSelect").innerHTML = `<option value="">Không</option>` + inv.map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join("");
+      const allProds = [...menu.drinks, ...menu.toppings];
+      document.getElementById("menuBody").innerHTML = allProds.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${p.category_name}</td>
+          <td>${p.name}</td>
+          <td>${Number(p.base_price).toLocaleString()}đ</td>
+          <td>${p.sizes.map(s => `${s.size_code}(+${Number(s.price_delta).toLocaleString()})`).join(", ")}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function addProduct() {
+      const payload = {
+        category_id: Number(document.getElementById("newCatSelect").value),
+        name: document.getElementById("newProdName").value,
+        base_price: Number(document.getElementById("newProdPrice").value || 30000),
+        tea_grams_m: Number(document.getElementById("newTeaQty").value || 0),
+        second_ing_id: document.getElementById("newSubIngSelect").value ? Number(document.getElementById("newSubIngSelect").value) : null,
+        second_qty_m: Number(document.getElementById("newSubQty").value || 0),
+      };
+      const res = await fetch(`${API}/api/menu/products`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        document.getElementById("newProdName").value = "";
+        loadMenuTab();
+      } else {
+        const err = await res.json();
+        alert(err.detail);
+      }
+    }
+
     async function submitOrder() {
       const productId = Number(document.getElementById("drinkSelect").value);
       const sizeCode = document.getElementById("sizeSelect").value;
+      const sugarLevel = document.getElementById("sugarSelect").value;
+      const iceLevel = document.getElementById("iceSelect").value;
       const toppingVal = document.getElementById("toppingSelect").value;
       const quantity = Number(document.getElementById("qtyInput").value || 1);
+      const discountAmount = Number(document.getElementById("discountInput").value || 0);
       const toppings = toppingVal ? [{ topping_id: Number(toppingVal), quantity: 1 }] : [];
       const res = await fetch(`${API}/api/orders`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: [{ product_id: productId, size_code: sizeCode, quantity, toppings }] })
+        body: JSON.stringify({
+          discount_amount: discountAmount,
+          items: [{ product_id: productId, size_code: sizeCode, sugar_level: sugarLevel, ice_level: iceLevel, quantity, toppings }]
+        })
       });
       const data = await res.json();
       document.getElementById("orderResult").innerText = res.ok
-        ? `Thành công! Mã đơn: ${data.order_code} - Tổng tiền: ${Number(data.total_amount).toLocaleString()}đ`
+        ? `Thành công! Mã đơn: ${data.order_code} - Tổng thanh toán: ${Number(data.total_amount).toLocaleString()}đ`
         : `Lỗi: ${data.detail}`;
     }
+
     async function loadInventory() {
       const res = await fetch(`${API}/api/ingredients`);
       const rows = await res.json();
@@ -93,24 +190,64 @@
           <td>${r.stock_quantity} ${r.unit}</td>
           <td>${r.min_threshold} ${r.unit}</td>
           <td class="${r.is_low_stock ? 'low' : 'ok'}">${r.is_low_stock ? 'Sắp hết' : 'Đủ hàng'}</td>
-          <td><button onclick="restock(${r.id})">+100</button></td>
+          <td><button onclick="restock(${r.id}, 100)">+100 ${r.unit}</button></td>
         </tr>
       `).join("");
     }
-    async function restock(id) {
+
+    async function addIngredient() {
+      const payload = {
+        name: document.getElementById("newIngName").value,
+        unit: document.getElementById("newIngUnit").value,
+        stock_quantity: Number(document.getElementById("newIngStock").value || 0),
+        min_threshold: Number(document.getElementById("newIngMin").value || 0),
+      };
+      const res = await fetch(`${API}/api/ingredients`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        document.getElementById("newIngName").value = "";
+        loadInventory();
+      }
+    }
+
+    async function restock(id, qty) {
       await fetch(`${API}/api/ingredients/${id}/restock`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ added_quantity: 100 })
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ added_quantity: qty })
       });
       loadInventory();
     }
+
     async function loadReport() {
-      const res = await fetch(`${API}/api/reports/summary`);
-      const data = await res.json();
-      document.getElementById("totalOrders").innerText = data.total_orders;
-      document.getElementById("totalRevenue").innerText = Number(data.total_revenue).toLocaleString();
+      const [sumRes, ordRes] = await Promise.all([fetch(`${API}/api/reports/summary`), fetch(`${API}/api/orders`)]);
+      const sum = await sumRes.json();
+      const orders = await ordRes.json();
+      document.getElementById("totalOrders").innerText = sum.total_orders;
+      document.getElementById("totalRevenue").innerText = Number(sum.total_revenue).toLocaleString();
+      document.getElementById("topItemsBody").innerHTML = sum.top_items.length
+        ? sum.top_items.map(t => `<tr><td>${t.name}</td><td>${t.quantity}</td></tr>`).join("")
+        : `<tr><td colspan="2">Chưa có đơn hàng hợp lệ</td></tr>`;
+      document.getElementById("ordersBody").innerHTML = orders.map(o => {
+        const desc = o.items.map(i => `${i.name} [${i.size_code}, Đ:${i.sugar_level}, Đá:${i.ice_level}] x${i.quantity}${i.toppings.length ? " + " + i.toppings.join(", ") : ""}`).join("; ");
+        const cls = o.status === "CANCELLED" ? "cancel" : "";
+        return `
+          <tr class="${cls}">
+            <td>${o.order_code}</td>
+            <td>${o.created_at}</td>
+            <td>${desc}</td>
+            <td>${Number(o.total_amount).toLocaleString()}đ</td>
+            <td>${o.status}</td>
+            <td>${o.status === "PAID" ? `<button class="danger" onclick="cancelOrder('${o.order_code}')">Hủy & Hoàn kho</button>` : ""}</td>
+          </tr>
+        `;
+      }).join("");
     }
+
+    async function cancelOrder(code) {
+      await fetch(`${API}/api/orders/${code}/cancel`, { method: "POST" });
+      loadReport();
+    }
+
     loadMenu();
   </script>
 </body>
