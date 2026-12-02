@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quản Lý Lục Trà Sữa</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7f5; color: #1f2937; }
+    .tabs button { padding: 10px 16px; margin-right: 8px; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; }
+    .tabs button.active { background: #15803d; color: #fff; border-color: #15803d; }
+    .panel { display: none; margin-top: 20px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    .low { color: #b91c1c; font-weight: bold; }
+    .ok { color: #15803d; font-weight: bold; }
+    button.primary { background: #15803d; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Hệ thống quản lý lục trà sữa</h1>
+  <div class="tabs">
+    <button class="active" onclick="switchTab('pos', this)">Bán hàng (POS)</button>
+    <button onclick="switchTab('inventory', this)">Kho nguyên liệu</button>
+    <button onclick="switchTab('report', this)">Báo cáo doanh thu</button>
+  </div>
+
+  <div id="pos" class="panel active">
+    <h3>Tạo đơn hàng</h3>
+    <label>Món:</label>
+    <select id="drinkSelect"></select>
+    <label>Size:</label>
+    <select id="sizeSelect"><option value="M">M</option><option value="L">L</option></select>
+    <label>Topping:</label>
+    <select id="toppingSelect"><option value="">Không</option></select>
+    <label>Số lượng:</label>
+    <input id="qtyInput" type="number" value="1" min="1" style="width:60px;" />
+    <button class="primary" onclick="submitOrder()">Thanh toán & Trừ kho</button>
+    <p id="orderResult"></p>
+  </div>
+
+  <div id="inventory" class="panel">
+    <h3>Tồn kho nguyên liệu</h3>
+    <table>
+      <thead><tr><th>Nguyên liệu</th><th>Tồn kho</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th><th>Nhập thêm</th></tr></thead>
+      <tbody id="invBody"></tbody>
+    </table>
+  </div>
+
+  <div id="report" class="panel">
+    <h3>Báo cáo doanh thu</h3>
+    <p>Tổng số đơn hàng: <strong id="totalOrders">0</strong></p>
+    <p>Tổng doanh thu: <strong id="totalRevenue">0</strong> đ</p>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "inventory") loadInventory();
+      if (id === "report") loadReport();
+    }
+    async function loadMenu() {
+      const res = await fetch(`${API}/api/menu`);
+      const data = await res.json();
+      document.getElementById("drinkSelect").innerHTML = data.drinks.map(d => `<option value="${d.id}">${d.name} (${Number(d.base_price).toLocaleString()}đ)</option>`).join("");
+      document.getElementById("toppingSelect").innerHTML = `<option value="">Không</option>` + data.toppings.map(t => `<option value="${t.id}">${t.name} (+${Number(t.base_price).toLocaleString()}đ)</option>`).join("");
+    }
+    async function submitOrder() {
+      const productId = Number(document.getElementById("drinkSelect").value);
+      const sizeCode = document.getElementById("sizeSelect").value;
+      const toppingVal = document.getElementById("toppingSelect").value;
+      const quantity = Number(document.getElementById("qtyInput").value || 1);
+      const toppings = toppingVal ? [{ topping_id: Number(toppingVal), quantity: 1 }] : [];
+      const res = await fetch(`${API}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [{ product_id: productId, size_code: sizeCode, quantity, toppings }] })
+      });
+      const data = await res.json();
+      document.getElementById("orderResult").innerText = res.ok
+        ? `Thành công! Mã đơn: ${data.order_code} - Tổng tiền: ${Number(data.total_amount).toLocaleString()}đ`
+        : `Lỗi: ${data.detail}`;
+    }
+    async function loadInventory() {
+      const res = await fetch(`${API}/api/ingredients`);
+      const rows = await res.json();
+      document.getElementById("invBody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.name}</td>
+          <td>${r.stock_quantity} ${r.unit}</td>
+          <td>${r.min_threshold} ${r.unit}</td>
+          <td class="${r.is_low_stock ? 'low' : 'ok'}">${r.is_low_stock ? 'Sắp hết' : 'Đủ hàng'}</td>
+          <td><button onclick="restock(${r.id})">+100</button></td>
+        </tr>
+      `).join("");
+    }
+    async function restock(id) {
+      await fetch(`${API}/api/ingredients/${id}/restock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ added_quantity: 100 })
+      });
+      loadInventory();
+    }
+    async function loadReport() {
+      const res = await fetch(`${API}/api/reports/summary`);
+      const data = await res.json();
+      document.getElementById("totalOrders").innerText = data.total_orders;
+      document.getElementById("totalRevenue").innerText = Number(data.total_revenue).toLocaleString();
+    }
+    loadMenu();
+  </script>
+</body>
+</html>
