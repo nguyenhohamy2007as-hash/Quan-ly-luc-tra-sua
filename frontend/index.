@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POS Quản Lý Lục Trà Sữa</title>
+  <title>Hệ Thống Quản Lý Lục Trà Sữa</title>
   <style>
     :root {
       --green-dark: #1f5c3a;
@@ -15,6 +15,8 @@
       --muted: #64748b;
       --border: #dce5e0;
       --accent: #d97706;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
@@ -27,17 +29,31 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
     header h1 { font-size: 18px; }
-    header span { font-size: 13px; opacity: 0.9; }
 
-    .container {
+    .nav-tabs { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .nav-btn.active { background: #fff; color: var(--green-dark); }
+
+    .page { display: none; max-width: 1400px; margin: 0 auto; padding: 18px 24px; }
+    .page.active { display: block; }
+
+    .pos-grid {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
       gap: 16px;
-      padding: 16px 24px;
-      max-width: 1400px;
-      margin: 0 auto;
     }
 
     .panel {
@@ -45,28 +61,21 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      margin-bottom: 16px;
     }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border: 1px solid var(--border);
       background: #fff;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
       color: var(--text);
+      font-size: 13px;
     }
-    .tab-btn.active {
-      background: var(--green-main);
-      color: #fff;
-      border-color: var(--green-main);
-    }
+    .tab-btn.active { background: var(--green-main); color: #fff; border-color: var(--green-main); }
 
     .menu-grid {
       display: grid;
@@ -95,6 +104,8 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
+      width: 100%;
+      margin-top: 6px;
     }
     .btn-select:hover { background: var(--green-main); color: #fff; }
 
@@ -116,11 +127,7 @@
       cursor: pointer;
       font-size: 13px;
     }
-    .chip.selected {
-      background: var(--green-dark);
-      color: #fff;
-      border-color: var(--green-dark);
-    }
+    .chip.selected { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
 
     .btn-add-cart {
       width: 100%;
@@ -136,7 +143,7 @@
     }
 
     .cart-list {
-      max-height: 340px;
+      max-height: 320px;
       overflow-y: auto;
       margin: 12px 0;
       border-top: 1px solid var(--border);
@@ -155,8 +162,8 @@
     .cart-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
     .btn-remove {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: var(--danger-bg);
+      color: var(--danger-text);
       border: none;
       border-radius: 5px;
       padding: 4px 8px;
@@ -164,26 +171,16 @@
       font-size: 12px;
     }
 
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      margin: 6px 0;
-      font-size: 14px;
-    }
-    .total-line {
-      font-size: 17px;
-      font-weight: bold;
-      color: var(--green-dark);
-      margin-top: 8px;
-    }
+    .summary-line { display: flex; justify-content: space-between; margin: 6px 0; font-size: 14px; }
+    .total-line { font-size: 17px; font-weight: bold; color: var(--green-dark); margin-top: 8px; }
 
-    select, input[type="text"] {
+    select, input[type="text"], input[type="number"] {
       padding: 7px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 13px;
-      width: 100%;
     }
+    .full-input { width: 100%; }
 
     .btn-checkout {
       width: 100%;
@@ -198,157 +195,224 @@
       cursor: pointer;
     }
 
-    .orders-section {
-      max-width: 1400px;
-      margin: 0 auto 24px;
-      padding: 0 24px;
-    }
-    .order-badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { background: #f8fafc; color: var(--green-dark); }
+
+    .badge-ok { background: var(--green-light); color: var(--green-dark); padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-low { background: var(--danger-bg); color: var(--danger-text); padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+    .btn-restock {
+      background: var(--green-main);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
       font-size: 12px;
       font-weight: 600;
-      background: #fef3c7;
-      color: #92400e;
-      cursor: pointer;
     }
 
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .kpi-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #f8fafc; }
+    .kpi-label { font-size: 13px; color: var(--muted); }
+    .kpi-value { font-size: 24px; font-weight: bold; color: var(--green-dark); margin-top: 6px; }
+
+    @media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>LỤC TRÀ SỮA POS — QUẦY THU NGÂN</h1>
-    <span>Chi nhánh chính • Ca sáng</span>
+    <h1>LỤC TRÀ SỮA — QUẢN LÝ BÁN HÀNG, KHO & DOANH THU</h1>
+    <nav class="nav-tabs">
+      <button type="button" class="nav-btn active" data-page="posPage">Bán hàng (POS)</button>
+      <button type="button" class="nav-btn" data-page="inventoryPage">Kho nguyên liệu</button>
+      <button type="button" class="nav-btn" data-page="reportPage">Báo cáo doanh thu</button>
+    </nav>
   </header>
 
-  <main class="container">
-    <!-- Cột trái: Thực đơn & Tùy chỉnh ly -->
-    <section class="panel">
-      <div class="tabs" id="categoryTabs"></div>
-      <div class="menu-grid" id="menuGrid"></div>
+  <!-- TRANG 1: POS BÁN HÀNG -->
+  <section id="posPage" class="page active">
+    <div class="pos-grid">
+      <div class="panel">
+        <div class="tabs" id="categoryTabs"></div>
+        <div class="menu-grid" id="menuGrid"></div>
 
-      <div class="custom-box" id="customBox">
-        <h2>Tùy chỉnh món: <span id="selectedDrinkName">Lục trà đào miếng</span></h2>
+        <div class="custom-box">
+          <h2>Tùy chỉnh món: <span id="selectedDrinkName">Đang tải...</span></h2>
 
-        <div class="option-row">
-          <label>Size ly</label>
-          <div class="chip-group" id="sizeOptions">
-            <button type="button" class="chip selected" data-size="M" data-delta="0">Size M (+0đ)</button>
-            <button type="button" class="chip" data-size="L" data-delta="6000">Size L (+6.000đ)</button>
+          <div class="option-row">
+            <label>Size ly</label>
+            <div class="chip-group" id="sizeOptions"></div>
           </div>
-        </div>
 
-        <div class="option-row">
-          <label>Mức đường</label>
-          <div class="chip-group" id="sugarOptions">
-            <button type="button" class="chip" data-val="0%">0%</button>
-            <button type="button" class="chip" data-val="50%">50%</button>
-            <button type="button" class="chip" data-val="70%">70%</button>
-            <button type="button" class="chip selected" data-val="100%">100%</button>
+          <div class="option-row">
+            <label>Mức đường</label>
+            <div class="chip-group" id="sugarOptions">
+              <button type="button" class="chip" data-val="0%">0%</button>
+              <button type="button" class="chip" data-val="50%">50%</button>
+              <button type="button" class="chip" data-val="70%">70%</button>
+              <button type="button" class="chip selected" data-val="100%">100%</button>
+            </div>
           </div>
-        </div>
 
-        <div class="option-row">
-          <label>Mức đá</label>
-          <div class="chip-group" id="iceOptions">
-            <button type="button" class="chip" data-val="0%">0%</button>
-            <button type="button" class="chip" data-val="50%">50%</button>
-            <button type="button" class="chip selected" data-val="100%">100%</button>
+          <div class="option-row">
+            <label>Mức đá</label>
+            <div class="chip-group" id="iceOptions">
+              <button type="button" class="chip" data-val="0%">0%</button>
+              <button type="button" class="chip" data-val="50%">50%</button>
+              <button type="button" class="chip selected" data-val="100%">100%</button>
+            </div>
           </div>
+
+          <div class="option-row">
+            <label>Topping thêm</label>
+            <div class="chip-group" id="toppingOptions"></div>
+          </div>
+
+          <div class="option-row">
+            <label>Ghi chú pha chế</label>
+            <input type="text" id="itemNote" class="full-input" placeholder="VD: Ít đá, để riêng topping..." />
+          </div>
+
+          <button type="button" class="btn-add-cart" id="btnAddToCart">
+            Thêm vào đơn hàng (<span id="previewUnitPrice">0đ</span>)
+          </button>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>Đơn hàng hiện tại</h2>
+        <div class="cart-list" id="cartList">
+          <p style="color: var(--muted); font-size: 13px; padding: 12px 0;">Chưa có món nào trong đơn.</p>
         </div>
 
         <div class="option-row">
-          <label>Topping thêm</label>
-          <div class="chip-group" id="toppingOptions"></div>
+          <label>Phương thức thanh toán</label>
+          <select id="paymentMethod" class="full-input">
+            <option value="CASH">Tiền mặt</option>
+            <option value="TRANSFER">Chuyển khoản QR</option>
+            <option value="CARD">Thẻ</option>
+          </select>
         </div>
 
-        <div class="option-row">
-          <label>Ghi chú pha chế</label>
-          <input type="text" id="itemNote" placeholder="VD: Ít đá, để riêng topping..." />
+        <div class="summary-line">
+          <span>Tạm tính:</span>
+          <strong id="subtotalText">0đ</strong>
+        </div>
+        <div class="summary-line total-line">
+          <span>Tổng thanh toán:</span>
+          <span id="totalText">0đ</span>
         </div>
 
-        <button type="button" class="btn-add-cart" id="btnAddToCart">
-          Thêm vào đơn hàng (<span id="previewUnitPrice">32.000đ</span>)
-        </button>
-      </div>
-    </section>
+        <button type="button" class="btn-checkout" id="btnCheckout">Thanh toán & Trừ kho</button>
+        <div id="orderResult" style="margin-top: 10px; font-size: 13px; color: var(--green-dark);"></div>
+      </aside>
+    </div>
+  </section>
 
-    <!-- Cột phải: Hóa đơn hiện tại -->
-    <aside class="panel">
-      <h2>Đơn hàng hiện tại</h2>
-      <div class="cart-list" id="cartList">
-        <p style="color: var(--muted); font-size: 13px; padding: 12px 0;">Chưa có món nào trong đơn.</p>
-      </div>
-
-      <div class="option-row">
-        <label>Phương thức thanh toán</label>
-        <select id="paymentMethod">
-          <option value="Tiền mặt">Tiền mặt</option>
-          <option value="Chuyển khoản">Chuyển khoản QR</option>
-          <option value="Thẻ">Thẻ</option>
-        </select>
-      </div>
-
-      <div class="summary-line">
-        <span>Tạm tính:</span>
-        <strong id="subtotalText">0đ</strong>
-      </div>
-      <div class="summary-line total-line">
-        <span>Tổng thanh toán:</span>
-        <span id="totalText">0đ</span>
-      </div>
-
-      <button type="button" class="btn-checkout" id="btnCheckout">Thanh toán & Gửi pha chế</button>
-    </aside>
-  </main>
-
-  <!-- Danh sách đơn đã tạo để theo dõi trạng thái -->
-  <section class="orders-section">
+  <!-- TRANG 2: KHO NGUYÊN LIỆU -->
+  <section id="inventoryPage" class="page">
     <div class="panel">
-      <h2>Đơn hàng gần đây (Nhấn trạng thái để chuyển bước)</h2>
-      <div id="recentOrders" style="margin-top: 10px; font-size: 13px; color: var(--muted);">
-        Chưa có đơn hàng nào được tạo trong ca.
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Quản lý kho nguyên liệu & Định lượng</h2>
+        <button type="button" class="tab-btn active" onclick="loadIngredients()">Làm mới kho</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nguyên liệu</th>
+            <th>Tồn kho hiện tại</th>
+            <th>Ngưỡng cảnh báo</th>
+            <th>Trạng thái</th>
+            <th>Nhập thêm</th>
+          </tr>
+        </thead>
+        <tbody id="ingredientsBody">
+          <tr><td colspan="5">Đang tải dữ liệu kho...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TRANG 3: BÁO CÁO DOANH THU -->
+  <section id="reportPage" class="page">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>Báo cáo tổng quan doanh thu</h2>
+        <button type="button" class="tab-btn active" onclick="loadSummary()">Làm mới báo cáo</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng đơn hàng đã ghi nhận</div>
+          <div class="kpi-value" id="kpiOrders">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng doanh thu</div>
+          <div class="kpi-value" id="kpiRevenue">0đ</div>
+        </div>
       </div>
     </div>
   </section>
 
   <script>
-    const DRINKS = [
-      { id: 1, name: "Lục trà nhài nguyên chất", category: "Lục trà", basePrice: 25000, sizeLDelta: 5000 },
-      { id: 2, name: "Lục trà đào miếng", category: "Lục trà", basePrice: 32000, sizeLDelta: 6000 },
-      { id: 3, name: "Lục trà vải thanh mát", category: "Lục trà", basePrice: 32000, sizeLDelta: 6000 },
-      { id: 4, name: "Trà sữa lục trà truyền thống", category: "Trà sữa", basePrice: 30000, sizeLDelta: 6000 },
-      { id: 5, name: "Trà sữa ô long lục trà", category: "Trà sữa", basePrice: 35000, sizeLDelta: 7000 }
+    const API_BASE = "http://127.0.0.1:8000";
+
+    const FALLBACK_DRINKS = [
+      { id: 1, category_name: "Lục trà", name: "Lục trà nhài nguyên chất", base_price: 25000, sizes: [{ size_code: "M", price_delta: 0 }, { size_code: "L", price_delta: 5000 }] },
+      { id: 2, category_name: "Lục trà", name: "Lục trà đào miếng", base_price: 32000, sizes: [{ size_code: "M", price_delta: 0 }, { size_code: "L", price_delta: 6000 }] },
+      { id: 4, category_name: "Trà sữa", name: "Trà sữa lục trà truyền thống", base_price: 30000, sizes: [{ size_code: "M", price_delta: 0 }, { size_code: "L", price_delta: 6000 }] }
+    ];
+    const FALLBACK_TOPPINGS = [
+      { id: 6, name: "Trân châu trắng", base_price: 7000 },
+      { id: 7, name: "Thạch đào giòn", base_price: 8000 }
     ];
 
-    const TOPPINGS = [
-      { id: 101, name: "Trân châu trắng", price: 7000 },
-      { id: 102, name: "Thạch đào giòn", price: 8000 },
-      { id: 103, name: "Kem cheese mặn", price: 10000 }
-    ];
-
-    const STATUS_FLOW = ["Chờ pha chế", "Đang pha chế", "Hoàn thành"];
-
+    let drinks = [];
+    let toppings = [];
     let activeCategory = "Tất cả";
-    let selectedDrink = DRINKS[1];
+    let selectedDrink = null;
     let selectedSize = "M";
     let selectedSugar = "100%";
     let selectedIce = "100%";
     let selectedToppings = [];
     let cart = [];
-    let orders = [];
 
-    const formatVND = (n) => n.toLocaleString("vi-VN") + "đ";
+    const formatVND = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.page).classList.add("active");
+        if (btn.dataset.page === "inventoryPage") loadIngredients();
+        if (btn.dataset.page === "reportPage") loadSummary();
+      };
+    });
+
+    async function initMenu() {
+      try {
+        const res = await fetch(`${API_BASE}/api/menu`);
+        if (!res.ok) throw new Error("API unavailable");
+        const data = await res.json();
+        drinks = data.drinks.length ? data.drinks : FALLBACK_DRINKS;
+        toppings = data.toppings.length ? data.toppings : FALLBACK_TOPPINGS;
+      } catch {
+        drinks = FALLBACK_DRINKS;
+        toppings = FALLBACK_TOPPINGS;
+      }
+      selectedDrink = drinks[0];
+      renderCategories();
+      renderDrinks();
+      updateCustomUI();
+    }
 
     function renderCategories() {
-      const cats = ["Tất cả", "Lục trà", "Trà sữa"];
+      const uniqueCats = ["Tất cả", ...new Set(drinks.map((d) => d.category_name))];
       const box = document.getElementById("categoryTabs");
       box.innerHTML = "";
-      cats.forEach((c) => {
+      uniqueCats.forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "tab-btn" + (c === activeCategory ? " active" : "");
@@ -365,21 +429,19 @@
     function renderDrinks() {
       const grid = document.getElementById("menuGrid");
       grid.innerHTML = "";
-      const list = activeCategory === "Tất cả"
-        ? DRINKS
-        : DRINKS.filter((d) => d.category === activeCategory);
+      const list = activeCategory === "Tất cả" ? drinks : drinks.filter((d) => d.category_name === activeCategory);
 
       list.forEach((d) => {
         const card = document.createElement("div");
         card.className = "drink-card";
         card.innerHTML = `
           <div>
-            <div class="drink-cat">${d.category}</div>
+            <div class="drink-cat">${d.category_name}</div>
             <h3>${d.name}</h3>
           </div>
           <div>
-            <div class="drink-price">Từ ${formatVND(d.basePrice)}</div>
-            <button type="button" class="btn-select" style="width:100%;margin-top:6px;">Chọn món</button>
+            <div class="drink-price">Từ ${formatVND(d.base_price)}</div>
+            <button type="button" class="btn-select">Chọn món</button>
           </div>
         `;
         card.querySelector(".btn-select").onclick = () => {
@@ -395,18 +457,15 @@
     function renderToppings() {
       const box = document.getElementById("toppingOptions");
       box.innerHTML = "";
-      TOPPINGS.forEach((t) => {
+      toppings.forEach((t) => {
         const isSel = selectedToppings.some((x) => x.id === t.id);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chip" + (isSel ? " selected" : "");
-        btn.textContent = `+ ${t.name} (${formatVND(t.price)})`;
+        btn.textContent = `+ ${t.name} (${formatVND(t.base_price)})`;
         btn.onclick = () => {
-          if (isSel) {
-            selectedToppings = selectedToppings.filter((x) => x.id !== t.id);
-          } else {
-            selectedToppings.push(t);
-          }
+          if (isSel) selectedToppings = selectedToppings.filter((x) => x.id !== t.id);
+          else selectedToppings.push(t);
           updateCustomUI();
         };
         box.appendChild(btn);
@@ -414,40 +473,43 @@
     }
 
     function calcUnitPrice() {
-      const sizeExtra = selectedSize === "L" ? selectedDrink.sizeLDelta : 0;
-      const topSum = selectedToppings.reduce((s, t) => s + t.price, 0);
-      return selectedDrink.basePrice + sizeExtra + topSum;
+      if (!selectedDrink) return 0;
+      const sizeObj = (selectedDrink.sizes || []).find((s) => s.size_code === selectedSize);
+      const sizeDelta = sizeObj ? Number(sizeObj.price_delta) : 0;
+      const topSum = selectedToppings.reduce((sum, t) => sum + Number(t.base_price), 0);
+      return Number(selectedDrink.base_price) + sizeDelta + topSum;
     }
 
     function updateCustomUI() {
+      if (!selectedDrink) return;
       document.getElementById("selectedDrinkName").textContent = selectedDrink.name;
 
       const sizeBox = document.getElementById("sizeOptions");
-      sizeBox.innerHTML = `
-        <button type="button" class="chip ${selectedSize === "M" ? "selected" : ""}" data-size="M">Size M (+0đ)</button>
-        <button type="button" class="chip ${selectedSize === "L" ? "selected" : ""}" data-size="L">Size L (+${formatVND(selectedDrink.sizeLDelta)})</button>
-      `;
-      sizeBox.querySelectorAll(".chip").forEach((btn) => {
+      const sizes = selectedDrink.sizes && selectedDrink.sizes.length
+        ? selectedDrink.sizes
+        : [{ size_code: "M", price_delta: 0 }];
+
+      sizeBox.innerHTML = "";
+      sizes.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (s.size_code === selectedSize ? " selected" : "");
+        btn.textContent = `Size ${s.size_code} (+${formatVND(s.price_delta)})`;
         btn.onclick = () => {
-          selectedSize = btn.dataset.size;
+          selectedSize = s.size_code;
           updateCustomUI();
         };
+        sizeBox.appendChild(btn);
       });
 
       document.querySelectorAll("#sugarOptions .chip").forEach((btn) => {
         btn.classList.toggle("selected", btn.dataset.val === selectedSugar);
-        btn.onclick = () => {
-          selectedSugar = btn.dataset.val;
-          updateCustomUI();
-        };
+        btn.onclick = () => { selectedSugar = btn.dataset.val; updateCustomUI(); };
       });
 
       document.querySelectorAll("#iceOptions .chip").forEach((btn) => {
         btn.classList.toggle("selected", btn.dataset.val === selectedIce);
-        btn.onclick = () => {
-          selectedIce = btn.dataset.val;
-          updateCustomUI();
-        };
+        btn.onclick = () => { selectedIce = btn.dataset.val; updateCustomUI(); };
       });
 
       renderToppings();
@@ -465,12 +527,9 @@
 
       listEl.innerHTML = "";
       let total = 0;
-
       cart.forEach((item, idx) => {
         total += item.unitPrice;
-        const topText = item.toppings.length
-          ? "Topping: " + item.toppings.map((t) => t.name).join(", ")
-          : "Không topping";
+        const topText = item.toppings.length ? "Topping: " + item.toppings.map((t) => t.name).join(", ") : "Không topping";
         const noteText = item.note ? ` • Ghi chú: ${item.note}` : "";
 
         const div = document.createElement("div");
@@ -496,29 +555,10 @@
       document.getElementById("totalText").textContent = formatVND(total);
     }
 
-    function renderOrders() {
-      const box = document.getElementById("recentOrders");
-      if (orders.length === 0) return;
-      box.innerHTML = orders.map((o, i) => `
-        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text);">
-          <div>
-            <strong>#${o.code}</strong> • ${o.itemsCount} ly • <strong>${formatVND(o.total)}</strong> (${o.method})
-          </div>
-          <span class="order-badge" onclick="cycleStatus(${i})">${o.status}</span>
-        </div>
-      `).join("");
-    }
-
-    window.cycleStatus = (index) => {
-      const cur = orders[index].status;
-      const nextIdx = (STATUS_FLOW.indexOf(cur) + 1) % STATUS_FLOW.length;
-      orders[index].status = STATUS_FLOW[nextIdx];
-      renderOrders();
-    };
-
     document.getElementById("btnAddToCart").onclick = () => {
+      if (!selectedDrink) return;
       cart.push({
-        drinkId: selectedDrink.id,
+        productId: selectedDrink.id,
         drinkName: selectedDrink.name,
         size: selectedSize,
         sugar: selectedSugar,
@@ -531,30 +571,102 @@
       renderCart();
     };
 
-    document.getElementById("btnCheckout").onclick = () => {
+    document.getElementById("btnCheckout").onclick = async () => {
       if (cart.length === 0) {
-        alert("Vui lòng chọn ít nhất một món trước khi thanh toán.");
+        alert("Vui lòng chọn ít nhất một món.");
         return;
       }
-      const total = cart.reduce((s, i) => s + i.unitPrice, 0);
-      const code = "DH" + String(orders.length + 1).padStart(3, "0");
-      orders.unshift({
-        code,
-        itemsCount: cart.length,
-        total,
-        method: document.getElementById("paymentMethod").value,
-        status: "Chờ pha chế"
-      });
-      cart = [];
-      renderCart();
-      renderOrders();
-      alert(`Đã tạo đơn ${code} — Tổng tiền: ${formatVND(total)}`);
+
+      const payload = {
+        cashier_id: 2,
+        payment_method: document.getElementById("paymentMethod").value,
+        discount_amount: 0,
+        items: cart.map((c) => ({
+          product_id: c.productId,
+          size_code: c.size,
+          sugar_level: c.sugar,
+          ice_level: c.ice,
+          quantity: 1,
+          note: c.note || null,
+          toppings: c.toppings.map((t) => ({ topping_id: t.id, quantity: 1 }))
+        }))
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi khi lưu đơn");
+
+        cart = [];
+        renderCart();
+        document.getElementById("orderResult").textContent =
+          `Đã lưu đơn ${data.order_code} — Tổng tiền: ${formatVND(data.total_amount)} (Đã tự động trừ kho nguyên liệu).`;
+      } catch (err) {
+        alert("Chưa kết nối được Backend API (127.0.0.1:8000): " + err.message);
+      }
     };
 
-    renderCategories();
-    renderDrinks();
-    updateCustomUI();
-    renderCart();
+    async function loadIngredients() {
+      const tbody = document.getElementById("ingredientsBody");
+      try {
+        const res = await fetch(`${API_BASE}/api/ingredients`);
+        const rows = await res.json();
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="5">Chưa có dữ liệu nguyên liệu.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${Number(r.stock_quantity)} ${r.unit}</td>
+            <td>${Number(r.min_threshold)} ${r.unit}</td>
+            <td>${r.is_low_stock ? '<span class="badge-low">Sắp hết</span>' : '<span class="badge-ok">Đủ hàng</span>'}</td>
+            <td>
+              <input type="number" min="1" step="any" id="restock-${r.id}" placeholder="+ ${r.unit}" style="width:95px;" />
+              <button type="button" class="btn-restock" onclick="restock(${r.id})">Nhập</button>
+            </td>
+          </tr>
+        `).join("");
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="5">Không thể tải kho. Hãy kiểm tra Backend đang chạy ở cổng 8000.</td></tr>`;
+      }
+    }
+
+    window.restock = async (id) => {
+      const input = document.getElementById(`restock-${id}`);
+      const qty = parseFloat(input.value);
+      if (!qty || qty <= 0) {
+        alert("Nhập số lượng lớn hơn 0.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/ingredients/${id}/restock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ added_quantity: qty })
+      });
+      if (res.ok) {
+        input.value = "";
+        loadIngredients();
+      }
+    };
+
+    async function loadSummary() {
+      try {
+        const res = await fetch(`${API_BASE}/api/reports/summary`);
+        const data = await res.json();
+        document.getElementById("kpiOrders").textContent = data.total_orders;
+        document.getElementById("kpiRevenue").textContent = formatVND(data.total_revenue);
+      } catch {
+        document.getElementById("kpiOrders").textContent = "—";
+        document.getElementById("kpiRevenue").textContent = "Lỗi kết nối API";
+      }
+    }
+
+    initMenu();
   </script>
 </body>
 </html>
