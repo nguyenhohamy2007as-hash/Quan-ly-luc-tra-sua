@@ -1,0 +1,52 @@
+USE quan_ly_luc_tra_sua;
+
+-- Tài khoản mẫu (password_hash nên thay bằng mã băm thực tế khi nối backend)
+INSERT INTO users (username, password_hash, full_name, role) VALUES
+('admin01', 'hashed_admin_123', 'Nguyễn Minh Anh', 'ADMIN'),
+('cashier01', 'hashed_cashier_123', 'Trần Thu Hà', 'CASHIER'),
+('barista01', 'hashed_barista_123', 'Lê Hoàng Nam', 'BARISTA');
+
+-- Danh mục món
+INSERT INTO categories (name, description) VALUES
+('Lục trà', 'Các dòng lục trà nguyên chất và lục trà trái cây'),
+('Trà sữa', 'Các dòng trà sữa truyền thống và trà sữa đậm vị'),
+('Topping', 'Các loại topping ăn kèm đồ uống');
+
+-- Sản phẩm & topping
+INSERT INTO products (category_id, name, base_price, is_topping, is_available) VALUES
+(1, 'Lục trà nhài nguyên chất', 25000.00, FALSE, TRUE),
+(1, 'Lục trà đào miếng', 32000.00, FALSE, TRUE),
+(1, 'Lục trà vải thanh mát', 32000.00, FALSE, TRUE),
+(2, 'Trà sữa lục trà truyền thống', 30000.00, FALSE, TRUE),
+(2, 'Trà sữa ô long lục trà', 35000.00, FALSE, TRUE),
+(3, 'Trân châu trắng', 7000.00, TRUE, TRUE),
+(3, 'Thạch đào giòn', 8000.00, TRUE, TRUE),
+(3, 'Kem cheese mặn', 10000.00, TRUE, TRUE);
+
+-- Phụ thu size M / L cho đồ uống
+INSERT INTO product_sizes (product_id, size_code, price_delta) VALUES
+(1, 'M', 0.00), (1, 'L', 5000.00),
+(2, 'M', 0.00), (2, 'L', 6000.00),
+(3, 'M', 0.00), (3, 'L', 6000.00),
+(4, 'M', 0.00), (4, 'L', 6000.00),
+(5, 'M', 0.00), (5, 'L', 7000.00);
+
+-- Kho nguyên liệu ban đầu
+INSERT INTO ingredients (name, unit, stock_quantity, min_threshold) VALUES
+('Cốt lục trà nhài', 'ml', 10000.00, 1500.00),
+('Siro đào', 'ml', 5000.00, 800.00),
+('Đào ngâm miếng', 'mieng', 300.00, 50.00),
+('Sữa đặc & bột sữa', 'g', 8000.00, 1000.00),
+('Trân châu trắng', 'g', 6000.00, 1000.00),
+('Ly nhựa kèm nắp', 'ly', 500.00, 100.00);
+
+-- Định lượng mẫu cho Lục trà đào miếng (id = 2)
+INSERT INTO product_recipes (product_id, size_code, ingredient_id, quantity_needed) VALUES
+(2, 'M', 1, 150.00),
+(2, 'M', 2, 30.00),
+(2, 'M', 3, 3.00),
+(2, 'M', 6, 1.00),
+(2, 'L', 1, 200.00),
+(2, 'L', 2, 45.00),
+(2, 'L', 3, 5.00),
+(2, 'L', 6, 1.00);
